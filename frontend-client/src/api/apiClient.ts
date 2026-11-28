@@ -1,5 +1,9 @@
 // API Client for communicating with the backend
-const API_BASE_URL = `${process.env.REACT_APP_API_URL || 'http://localhost:3001'}/api`;
+const configuredApiUrl = process.env.REACT_APP_API_URL?.trim().replace(/\/$/, '');
+const defaultApiUrl = process.env.NODE_ENV === 'production'
+  ? process.env.PUBLIC_URL || window.location.origin
+  : 'http://localhost:3001';
+const API_BASE_URL = `${configuredApiUrl || defaultApiUrl}/api`;
 
 export interface ApiResponse<T = any> {
   success: boolean;
