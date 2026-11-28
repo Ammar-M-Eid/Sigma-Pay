@@ -1,6 +1,7 @@
 {
   "name": "sigmapay-frontend",
   "version": "1.0.0",
+  "homepage": "https://ammar-m-eid.github.io/Sigma-Pay",
   "description": "SigmaPay Frontend Client with React and TypeScript",
   "private": true,
   "scripts": {
