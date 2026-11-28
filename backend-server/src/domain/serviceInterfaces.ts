@@ -54,7 +54,8 @@ export interface IGoalService {
 export interface IGroupSavingsService {
   createGroup(group: IGroupSavings): string;
   joinGroup(groupId: string, userId: string): void;
-  contribute(groupId: string, userId: string, amount: number): void;
+  contribute(groupId: string, userId: string, amount: number): boolean;
+  requestWithdrawal(groupId: string, userId: string, amount: number): boolean;
   generateGroupReport(groupId: string): string;
 }
 
@@ -74,6 +75,7 @@ export interface IBillService {
 
 export interface IReportingService {
   generateReport(filter: any, type: string): IReport | null;
+  comparePeriods(userId: string, currentStart: string, currentEnd: string, previousStart: string, previousEnd: string): { currentSpent: number; previousSpent: number; change: number; changePercent: number | null } | null;
   generateIncomeStatement(userId: string): string;
   generateMonthlySummary(userId: string): string;
   exportToPDF(report: IReport): Buffer;

@@ -127,6 +127,8 @@ export interface IGroupSavings {
   targetAmount: IMoney;
   currentAmount: IMoney;
   members: string[];
+  contributions?: Map<string, number>;
+  withdrawalRequests?: Array<{ requestId: string; memberId: string; amount: number; requestedAt: string; status: 'Pending' }>;
 }
 
 export interface ISavingsGroup extends IGroupSavings {

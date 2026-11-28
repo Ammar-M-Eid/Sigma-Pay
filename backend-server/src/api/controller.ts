@@ -329,12 +329,12 @@ export class Controller {
   }
 
   // IControllerGroupSavings methods
-  ctlCreateGroup(groupName: string, members: string[]): IGroupSavings | null {
+  ctlCreateGroup(groupName: string, members: string[], targetAmount = 0): IGroupSavings | null {
     try {
       const group: IGroupSavings = {
         groupId: uuidv4(),
         groupName,
-        targetAmount: { amount: 0, currency: { code: 'USD', symbol: '$', exchangeRate: 1 } },
+        targetAmount: { amount: Number.isFinite(targetAmount) && targetAmount >= 0 ? targetAmount : 0, currency: { code: 'USD', symbol: '$', exchangeRate: 1 } },
         currentAmount: { amount: 0, currency: { code: 'USD', symbol: '$', exchangeRate: 1 } },
         members,
       };
@@ -357,11 +357,14 @@ export class Controller {
 
   ctlProcessDeposit(groupId: string, memberId: string, amount: number): boolean {
     try {
-      this.groupSavingsService.contribute(groupId, memberId, amount);
-      return true;
+      return this.groupSavingsService.contribute(groupId, memberId, amount);
     } catch (error) {
       return false;
     }
+  }
+
+  ctlRequestGroupWithdrawal(groupId: string, memberId: string, amount: number): boolean {
+    return this.groupSavingsService.requestWithdrawal(groupId, memberId, amount);
   }
 
   ctlGenerateGroupReport(groupId: string): string {
@@ -381,9 +384,13 @@ export class Controller {
     return this.reportingService.generateReport({ userId, startDate, endDate }, reportType);
   }
 
-  ctlExportToPDF(reportType: string): boolean {
-    // Mock implementation
-    return true;
+  ctlCompareReportPeriods(userId: string, currentStart: string, currentEnd: string, previousStart: string, previousEnd: string) {
+    return this.reportingService.comparePeriods(userId, currentStart, currentEnd, previousStart, previousEnd);
+  }
+
+  ctlExportToPDF(userId: string, reportType: string, startDate?: string, endDate?: string): Buffer | null {
+    const report = this.reportingService.generateReport({ userId, startDate, endDate }, reportType);
+    return report ? this.reportingService.exportToPDF(report) : null;
   }
 
   // IControllerPayments methods
@@ -632,8 +639,12 @@ export function createApiRouter(controller: Controller): Router {
 
   // Group Savings endpoints
   router.post('/groups/create', (req: Request, res: Response) => {
-    const { groupName, members } = req.body;
-    const group = controller.ctlCreateGroup(groupName, members);
+    const { groupName, members, targetAmount = 0 } = req.body;
+    if (typeof groupName !== 'string' || !groupName.trim() || !Array.isArray(members) || !Number.isFinite(Number(targetAmount)) || Number(targetAmount) < 0) {
+      res.status(400).json({ success: false, message: 'Provide a group name, member list, and non-negative savings target.' });
+      return;
+    }
+    const group = controller.ctlCreateGroup(groupName, members, Number(targetAmount));
     res.json({ success: !!group, group });
   });
 
@@ -642,6 +653,11 @@ export function createApiRouter(controller: Controller): Router {
     const { memberId, amount } = req.body;
     const result = controller.ctlProcessDeposit(groupId, memberId, amount);
     res.json({ success: result });
+  });
+
+  router.post('/groups/:groupId/withdrawals', (req: Request, res: Response) => {
+    const success = controller.ctlRequestGroupWithdrawal(req.params.groupId, req.body.memberId, Number(req.body.amount));
+    res.status(success ? 202 : 400).json({ success, status: success ? 'Pending' : undefined, message: success ? 'Withdrawal request recorded for review.' : 'Withdrawal request is invalid or exceeds the member contribution.' });
   });
 
   // Reports endpoints
@@ -666,6 +682,11 @@ export function createApiRouter(controller: Controller): Router {
     const result = controller.ctlGenerateReport(req.params.userId, reportType, startDate, endDate);
     res.json({ success: !!result, report: result?.content, reportType, generatedAt: result?.generatedAt });
   });
+  router.post('/reports/:userId/compare', (req: Request, res: Response) => {
+    const { currentStart, currentEnd, previousStart, previousEnd } = req.body;
+    const comparison = controller.ctlCompareReportPeriods(req.params.userId, currentStart, currentEnd, previousStart, previousEnd);
+    res.status(comparison ? 200 : 400).json({ success: !!comparison, comparison });
+  });
   router.get('/reports/:userId/export', (req: Request, res: Response) => {
     const type = ['income', 'spending'].includes(String(req.query.type)) ? String(req.query.type) : 'monthly';
     const startDate = typeof req.query.startDate === 'string' ? req.query.startDate : undefined;
@@ -676,6 +697,20 @@ export function createApiRouter(controller: Controller): Router {
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', `attachment; filename=sigmapay-${type}-report.csv`);
     res.send(`"${type} report","Generated"\n"${content.replace(/"/g, '""').replace(/\n/g, ' | ')}","${new Date().toISOString()}"\n`);
+  });
+  router.get('/reports/:userId/export/pdf', (req: Request, res: Response) => {
+    const type = ['income', 'spending'].includes(String(req.query.type)) ? String(req.query.type) : 'monthly';
+    const startDate = typeof req.query.startDate === 'string' ? req.query.startDate : undefined;
+    const endDate = typeof req.query.endDate === 'string' ? req.query.endDate : undefined;
+    if ((startDate && !Number.isFinite(Date.parse(startDate))) || (endDate && !Number.isFinite(Date.parse(endDate))) || (startDate && endDate && Date.parse(startDate) > Date.parse(endDate))) {
+      res.status(400).json({ success: false, message: 'Choose a valid report date range.' });
+      return;
+    }
+    const pdf = controller.ctlExportToPDF(req.params.userId, type, startDate, endDate);
+    if (!pdf) { res.status(400).json({ success: false, message: 'Report could not be created.' }); return; }
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename=sigmapay-${type}-report.pdf`);
+    res.send(pdf);
   });
 
   // Payment endpoints

@@ -60,9 +60,6 @@ class ApiClient {
     return this.request('/accounts/login', 'POST', { email, password, verificationCode });
   }
 
-  async demoLogin() {
-    return this.request('/accounts/demo-login', 'POST', {});
-  }
 
   async getAccount(userId: string) {
     return this.request(`/accounts/${userId}`, 'GET');
@@ -163,6 +160,18 @@ class ApiClient {
     if (startDate) params.set('startDate', startDate);
     if (endDate) params.set('endDate', endDate);
     const exportUrl = new URL(`${this.baseUrl}/reports/${userId}/export`);
+    params.forEach((value, key) => exportUrl.searchParams.set(key, value));
+    return fetch(exportUrl.toString());
+  }
+
+  async exportReportPdf(userId: string, type: 'monthly' | 'income' | 'spending', startDate?: string, endDate?: string) {
+    if (!/^[A-Za-z0-9_-]{1,128}$/.test(userId)) {
+      throw new Error('The account identifier is invalid.');
+    }
+    const params = new URLSearchParams({ type });
+    if (startDate) params.set('startDate', startDate);
+    if (endDate) params.set('endDate', endDate);
+    const exportUrl = new URL(`${this.baseUrl}/reports/${userId}/export/pdf`);
     params.forEach((value, key) => exportUrl.searchParams.set(key, value));
     return fetch(exportUrl.toString());
   }

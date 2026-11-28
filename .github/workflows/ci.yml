@@ -3,7 +3,8 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: ['**']
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -30,7 +31,7 @@ jobs:
           path: backend-server/coverage/lcov.info
       - name: Build frontend
         working-directory: frontend-client
-        run: npm ci && npm run build
+        run: npm ci --ignore-scripts && npm run test:ci && npm run build
       - name: Build container images
         run: docker compose build
 
@@ -50,6 +51,9 @@ jobs:
       - name: Generate coverage
         working-directory: backend-server
         run: npm ci --ignore-scripts && npm test
+      - name: Generate frontend coverage
+        working-directory: frontend-client
+        run: npm ci --ignore-scripts && npm run test:ci
       - name: SonarQube scan
         uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
         env:
