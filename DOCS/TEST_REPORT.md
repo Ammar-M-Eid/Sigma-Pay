@@ -1,5 +1,8 @@
 # SigmaPay Test Report
 
+Run summary: 33 passed / 0 failed | Statements: 70.27% | Branches: 85.49% | Functions: 73.45% | Local TypeScript build: passed
+
+
 This report records the TypeScript service tests, case identifiers, local results, coverage, and GitHub Actions evidence. The supplied CSE454 test-report document defines the reporting format. Functional requirements were cross-checked against `A:\CS Study\7th Sem\Advanced\old project docs\Requirments_V1[1].docx` (project SRS) and the SigmaPay final project proposal. This report maps only behaviors supported by these tests; it does not claim complete coverage of every proposal requirement.
 
 ## 1. Requirements under test
@@ -22,9 +25,8 @@ Acceptance criteria are tied to the final proposal's proposed service owners. Ow
 
 | Proposal FR | Coverage in this test suite | Status / limitation |
 | --- | --- | --- |
-| 1.1 account creation; 1.7 login activity | TC-AUTH-001-004 | Partial: local service paths only. Verification, password reset/change and 2FA (FR 1.2-1.6) are not covered. |
+| 1.1 account creation; 1.7 login activity | TC-AUTH-001-004 | Partial: registration/login/history paths are covered. Identity verification, profile changes, password reset/change and 2FA (FR 1.2-1.6) still need implementation and tests. |
 | 2.1 budgets; 2.2-2.3 expenses/categories; 2.4 alerts; 2.5 trends | TC-BUDGET-001-002 | Partial: expense, threshold alert and category trend paths tested; no scheduled alert delivery or visual time-series dashboard. |
-| 2.4 budget alerts; 2.5 trends | None | Not covered. |
 | 3.1 goal creation/tracking | TC-GOAL-001 | Partial: contribution completion and missing goal. Goal editing/deadlines/plans not covered. |
 | 3.2 notifications; 3.3 AI optimization | TC-NOTIFY-001 | Partial: generic in-memory alert storage only; milestone triggers and AI recommendations not covered. |
 | 4.1 group creation/join; 4.2 contributions; 4.3 analytics | TC-GROUP-001-006 | Partial: group creation, membership, contribution history and totals covered; group expenses and export/chart outputs are not covered. FR 4.5 reminders are not covered; FR 4.6 withdrawal requests are tested for membership and contributed-share limits (TC-GROUP-006). |
@@ -74,19 +76,15 @@ Fixtures use in-memory repositories and local HTTP requests. Expected and actual
 | TC-REPORT-006 | FR 7.2 | PDF pagination | 160 long transaction lines | Multiple pages and consistent page tree/page numbering | Matched | PASS |
 | TC-REPORT-007 | FR 7.2 | PDF download endpoint | Spending report range and reversed range | PDF attachment headers/content; invalid range returns 400 | Matched | PASS |
 | TC-REPORT-008 | FR 7.3 | Compare financial periods | Current spend 120; previous spend 100; reversed dates | Change is 20 and 20%; invalid dates return HTTP 400 | Matched | PASS |
-| TC-NOTIFY-001 | FR 3.2 (local alerts) | Send alert | Alert for `U-12` | Alert is persisted as unread and appears in that userâ€™s history | Matched | PASS |
+| TC-NOTIFY-001 | FR 3.2 (local alerts) | Send alert | Alert for `U-12` | Alert is persisted as unread and appears in that user's history | Matched | PASS |
 | TC-INVEST-001 | FR 5.2-5.3 | Investment strategy | Known options, then unknown option | Valid strategy can be saved/read; unknown option returns HTTP 400 without saving | Matched | PASS |
 | TC-LEARN-001 | FR 11.1-11.4 | Quiz and personalized learning path | Resource list; invalid quiz; learner answers [1, 0, 1] | Resource library is available; invalid quiz rejected; score/feedback returned; resources match missed topics and are isolated by learner | Matched | PASS |
 
 ## 3. Testing code
 
-Tests are TypeScript files in [`backend-server/test`](../backend-server/test). Test case IDs appear in each test name. The project uses Node.jsâ€™s built-in `node:test` runner through `tsx`, with `c8` for coverage. No JUnit or Java test framework is used.
+Tests are TypeScript files in [`backend-server/test`](../backend-server/test). Test case IDs appear in each test name. The project uses Node.js built-in `node:test` through `tsx`, with `c8` for coverage. No JUnit or Java test framework is used.
 
-Run the complete backend suite from `backend-server`:
-
-```text
-npm test
-```
+Run the complete backend suite from `backend-server` with `npm test`.
 
 The command builds the backend, runs all `*.test.ts` files, and writes text and LCOV coverage reports under `backend-server/coverage`.
 
@@ -108,4 +106,4 @@ PDF checks verify the generated file header, object offsets and cross-reference 
 
 ### GitHub Actions
 
-The last fully inspected hosted run [#32](https://github.com/Ammar-M-Eid/Sigma-Pay/actions/runs/45976252658) passed `validate` and failed only during SonarQube quality-gate enforcement (HTTP 403). Commit `f956d0b` is pushed and its Actions run is in progress; inspect that run for the latest pipeline screenshot and status.
+The hosted run [#47](https://github.com/Ammar-M-Eid/Sigma-Pay/actions/runs/45990024510) for commit `7866e5a` passed `validate` (backend tests, frontend build, container image build) and failed during SonarQube quality-gate enforcement (HTTP 403).
