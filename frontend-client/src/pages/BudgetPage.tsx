@@ -25,7 +25,7 @@ const BudgetPage: React.FC<BudgetPageProps> = ({ userId }) => {
     setLoading(false);
   }, [userId]);
 
-  useEffect(() => { refresh(); }, [refresh]);
+  useEffect(() => { void refresh(); }, [refresh]);
 
   const createBudget = async (event: React.FormEvent) => {
     event.preventDefault();

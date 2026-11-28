@@ -19,7 +19,7 @@ const GoalsPage: React.FC<GoalsPageProps> = ({ userId }) => {
     const result = await apiClient.getGoals(userId);
     setGoals(result.goals || []);
   }, [userId]);
-  useEffect(() => { refresh(); }, [refresh]);
+  useEffect(() => { void refresh(); }, [refresh]);
 
   const createGoal = async (event: React.FormEvent) => {
     event.preventDefault();

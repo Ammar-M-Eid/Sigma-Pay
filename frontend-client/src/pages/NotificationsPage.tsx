@@ -13,7 +13,7 @@ const NotificationsPage: React.FC<NotificationsPageProps> = ({ userId }) => {
     const [notificationResult, preferenceResult] = await Promise.all([apiClient.getNotifications(userId), apiClient.getNotificationPreferences(userId)]);
     setNotifications(notificationResult.notifications || []); setPreferences(preferenceResult.preferences || {});
   }, [userId]);
-  useEffect(() => { refresh(); }, [refresh]);
+  useEffect(() => { void refresh(); }, [refresh]);
 
   const sendAlert = async (event: React.FormEvent) => { event.preventDefault(); const result = await apiClient.sendAlert(userId, alertMessage); setMessage(result.success ? 'Alert added to this session.' : result.message || 'Could not add alert.'); if (result.success) { setAlertMessage(''); await refresh(); } };
   const togglePreference = async (key: string) => {

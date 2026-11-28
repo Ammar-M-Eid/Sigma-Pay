@@ -14,7 +14,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ userId }) => {
     if (account?.profile) { setEmail(account.profile.email || ''); setPhone(account.profile.phone || ''); setAddress(account.profile.address || ''); }
     setActivity(activityResult.activity || []);
   }, [userId]);
-  useEffect(() => { refresh(); }, [refresh]);
+  useEffect(() => { void refresh(); }, [refresh]);
 
   const submitProfile = async (event: React.FormEvent) => { event.preventDefault(); const result = await apiClient.updateAccount(userId, email, phone, address); setMessage(result.message || (result.success ? 'Profile updated.' : 'Could not update profile.')); };
   const submitUsername = async (event: React.FormEvent) => { event.preventDefault(); const result = await apiClient.changeUsername(userId, newUsername); setMessage(result.message || (result.success ? 'Username updated.' : 'Could not change username.')); if (result.success) setNewUsername(''); };
