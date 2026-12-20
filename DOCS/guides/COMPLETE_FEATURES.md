@@ -30,7 +30,7 @@ From the repository root:
 docker compose up --build
 ```
 
-Open `http://localhost:3000`; check the API gateway at `http://localhost:3001/health`. See [README.md](../README.md) for a non-Docker setup.
+Open `http://localhost:3000`; check the API gateway at `http://localhost:3001/health`. See [README.md](../../README.md) for a non-Docker setup.
 
 Build commands:
 

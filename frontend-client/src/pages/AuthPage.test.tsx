@@ -24,7 +24,7 @@ describe('AuthPage registration', () => {
     container.remove();
   });
 
-  it('validates weak passwords and uses an explicit submit button type', () => {
+  it('TC-FRONT-010 validates weak passwords and uses an explicit submit button type', () => {
     act(() => root.render(<AuthPage onLoginSuccess={jest.fn()} />));
     const switchButton = container.querySelector('button');
     act(() => switchButton?.click());

@@ -19,7 +19,7 @@ describe('Header navigation', () => {
     container.remove();
   });
 
-  it('opens the mobile menu and closes it after navigation', () => {
+  it('TC-FRONT-011 opens the mobile menu and closes it after navigation', () => {
     act(() => root.render(<Header currentPage="overview" onNavigate={onNavigate} userId={null} />));
 
     const menuButton = container.querySelector<HTMLButtonElement>('.mobile-menu-button');

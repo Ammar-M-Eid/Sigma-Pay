@@ -73,3 +73,75 @@ test('TC-AUTH-004 blocks login after account access is disabled', () => {
 
   assert.equal(controller.ctlLogin('user2@example.com', 'StrongPass1'), null);
 });
+
+test('TC-AUTH-005 updates profile fields and rejects invalid or duplicate contacts', () => {
+  const { controller } = controllerFixture();
+  const first = controller.ctlCreateAccount('profile_1', 'first@example.com', 'StrongPass1', '201000000001');
+  const second = controller.ctlCreateAccount('profile_2', 'second@example.com', 'StrongPass1', '201000000002');
+  assert.ok(first);
+  assert.ok(second);
+
+  assert.equal(controller.ctlUpdateUserInfo(first.userId, ' UPDATED@example.com ', '+20 100 000 0099', ' 12 Main St '), true);
+  assert.equal(controller.ctlGetAccountDetails(first.userId)?.profile.email, 'updated@example.com');
+  assert.equal(controller.ctlGetAccountDetails(first.userId)?.profile.phone, '+20 100 000 0099');
+  assert.equal(controller.ctlGetAccountDetails(first.userId)?.profile.address, '12 Main St');
+  assert.equal(controller.ctlUpdateUserInfo(first.userId, 'second@example.com', '201000000099', ''), false);
+  assert.equal(controller.ctlUpdateUserInfo(first.userId, 'invalid-email', '201000000099', ''), false);
+  assert.equal(controller.ctlUpdateUserInfo('missing-user', 'new@example.com', '201000000099', ''), false);
+});
+
+test('TC-AUTH-006 changes username and rejects invalid or duplicate values', () => {
+  const { controller } = controllerFixture();
+  const first = controller.ctlCreateAccount('profile_3', 'third@example.com', 'StrongPass1', '201000000003');
+  const second = controller.ctlCreateAccount('profile_4', 'fourth@example.com', 'StrongPass1', '201000000004');
+  assert.ok(first);
+  assert.ok(second);
+
+  assert.equal(controller.ctlChangeUsername(first.userId, ' New_Name '), true);
+  assert.equal(controller.ctlGetAccountDetails(first.userId)?.credentials.username, 'new_name');
+  assert.equal(controller.ctlChangeUsername(first.userId, 'profile_4'), false);
+  assert.equal(controller.ctlChangeUsername(first.userId, 'x'), false);
+  assert.equal(controller.ctlChangeUsername('missing-user', 'valid_name'), false);
+});
+
+test('TC-AUTH-007 resets passwords only after validating the old and new credentials', () => {
+  const { controller } = controllerFixture();
+  const created = controller.ctlCreateAccount('password_1', 'password@example.com', 'StrongPass1', '201000000005');
+  assert.ok(created);
+
+  assert.equal(controller.ctlResetPassword(created.userId, 'WrongPass1', 'NewStrong2'), false);
+  assert.equal(controller.ctlResetPassword(created.userId, 'StrongPass1', 'weak'), false);
+  assert.equal(controller.ctlResetPassword(created.userId, 'StrongPass1', 'NewStrong2'), true);
+  assert.equal(controller.ctlLogin('password@example.com', 'StrongPass1'), null);
+  assert.ok(controller.ctlLogin('password@example.com', 'NewStrong2'));
+  assert.equal(controller.ctlResetPassword('missing-user', 'StrongPass1', 'NewStrong2'), false);
+});
+
+test('TC-AUTH-008 enforces two-factor login and validates identity codes', () => {
+  const { controller } = controllerFixture();
+  const created = controller.ctlCreateAccount('security_1', 'security@example.com', 'StrongPass1', '201000000006');
+  assert.ok(created);
+
+  assert.equal(controller.ctlSetTwoFactor(created.userId, true), true);
+  assert.equal(controller.ctlLogin('security@example.com', 'StrongPass1'), null);
+  assert.ok(controller.ctlLogin('security@example.com', 'StrongPass1', 'browser', 'local', '246810'));
+  assert.equal(controller.ctlSetTwoFactor('missing-user', true), false);
+  assert.equal(controller.ctlVerifyIdentity(created.userId, '12345', 'email'), false);
+  assert.equal(controller.ctlVerifyIdentity(created.userId, '123456', 'email'), true);
+  assert.equal(controller.ctlSetTwoFactor(created.userId, false), true);
+});
+
+test('TC-AUTH-009 enables, disables, and deletes an existing account', () => {
+  const { controller } = controllerFixture();
+  const created = controller.ctlCreateAccount('status_1', 'status@example.com', 'StrongPass1', '201000000007');
+  assert.ok(created);
+
+  assert.equal(controller.ctlDisableAccount(created.userId), true);
+  assert.equal(controller.ctlLogin('status@example.com', 'StrongPass1'), null);
+  assert.equal(controller.ctlEnableAccount(created.userId), true);
+  assert.ok(controller.ctlLogin('status@example.com', 'StrongPass1'));
+  assert.equal(controller.ctlGetLoginActivity(created.userId).length, 2);
+  assert.equal(controller.ctlDeleteAccount(created.userId), true);
+  assert.equal(controller.ctlGetAccountDetails(created.userId), null);
+  assert.equal(controller.ctlDeleteAccount('missing-user'), false);
+});

@@ -3,3 +3,4 @@
 !.env.example
 .agents/
 backend-server/coverage/
+verification/java/target/

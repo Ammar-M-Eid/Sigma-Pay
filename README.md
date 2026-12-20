@@ -102,6 +102,42 @@ npm ci
 npm run build
 ```
 
+## Test and verification
+
+The backend uses Node's built-in test runner with `tsx` and `c8` coverage.
+Frontend tests use Jest and React Testing Library. A separate Java 21 module
+uses JUnit 6 and Mockito to exercise both the Java HTTP test client and the
+running Node API over HTTP:
+
+```sh
+cd backend-server
+npm ci --ignore-scripts
+npm test
+
+cd ../frontend-client
+npm ci --ignore-scripts
+npm run test:ci
+npm run build
+```
+
+After the backend build, start its API in a separate terminal from the repository
+root. Once `http://127.0.0.1:3001/health` responds, run the JUnit checks in
+another terminal:
+
+```sh
+node backend-server/dist/server.js
+```
+
+```sh
+mvn --batch-mode --file verification/java/pom.xml test
+```
+
+The Java contract suite expects the API to be running at
+`http://127.0.0.1:3001` (override with `SIGMAPAY_API_URL`). GitHub Actions starts
+the built API, runs all three test suites, and uploads backend/frontend coverage
+and JUnit XML results as workflow artifacts. See the [test report](DOCS/reports/TEST_REPORT.md)
+for case IDs, coverage, and limitations.
+
 The M2 design-to-code mapping is documented in `DOCS/PM2/TRACEABILITY.md`.
 
 ## PM2 design and DevOps work
@@ -112,5 +148,3 @@ The M2 design-to-code mapping is documented in `DOCS/PM2/TRACEABILITY.md`.
 - SonarQube: configure the repository variable `SONAR_HOST_URL` and secret `SONAR_TOKEN`
 - Jenkins: `Jenkinsfile`; see `DOCS/PM2/DEVOPS.md` for the required tool setup and comparison
 - Sprint data and Jira evidence: `DOCS/PM2/PROJECT_MANAGEMENT.md` and the existing sprint workbook
-
-The team has accepted TypeScript unit tests instead of JUnit. The backend `.test.ts` files use Node's test runner through `tsx` and repository spies against the TypeScript services, with coverage collected by `c8`. See the PM2 notes for pipeline setup and remaining hosted evidence.
