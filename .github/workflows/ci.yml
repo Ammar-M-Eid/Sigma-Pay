@@ -110,6 +110,12 @@ jobs:
         if: env.SONAR_TOKEN != ''
         uses: SonarSource/sonarqube-quality-gate-action@7a5fffe8e523c40e0c740b6bc2712ab503e52efa # v1.2.1
         timeout-minutes: 5
+      - name: Report failed SonarCloud quality gate conditions
+        if: failure() && env.SONAR_TOKEN != ''
+        run: |
+          curl --fail --silent --show-error --user "$SONAR_TOKEN:" \
+            "$SONAR_HOST_URL/api/qualitygates/project_status?projectKey=Ammar-M-Eid_Sigma-Pay&branch=$GITHUB_REF_NAME" \
+            | jq -r '"Quality Gate: \(.projectStatus.status)", (.projectStatus.conditions[] | select(.status == "ERROR") | "Failed: \(.metricKey) actual=\(.actualValue) comparator=\(.comparator) threshold=\(.errorThreshold)")'
       - name: Explain skipped SonarCloud scan
         if: env.SONAR_TOKEN == ''
         run: echo "::notice title=SonarCloud scan skipped::Add the repository secret SONAR_TOKEN to enable SonarCloud analysis."
