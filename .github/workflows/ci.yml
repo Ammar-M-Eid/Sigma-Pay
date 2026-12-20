@@ -5,6 +5,11 @@ on:
   push:
     branches: ['**']
   workflow_dispatch:
+    inputs:
+      pull_request_number:
+        description: Optional PR number to scan as a pull request
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -106,8 +111,13 @@ jobs:
       - name: SonarQube scan
         if: env.SONAR_TOKEN != ''
         uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        with:
+          args: >-
+            ${{ inputs.pull_request_number != '' && format('-Dsonar.pullrequest.key={0} -Dsonar.pullrequest.branch={1} -Dsonar.pullrequest.base=main', inputs.pull_request_number, github.ref_name) || '' }}
       - name: Enforce quality gate
-        if: env.SONAR_TOKEN != ''
+        if: >-
+          env.SONAR_TOKEN != '' &&
+          (github.event_name != 'workflow_dispatch' || inputs.pull_request_number != '')
         uses: SonarSource/sonarqube-quality-gate-action@7a5fffe8e523c40e0c740b6bc2712ab503e52efa # v1.2.1
         timeout-minutes: 5
       - name: Report failed SonarCloud quality gate conditions
