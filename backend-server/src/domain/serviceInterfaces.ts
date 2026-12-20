@@ -14,6 +14,31 @@ import {
 
 // Service Interfaces - matching UML diagram
 
+export interface IBudgetAnalysis {
+  budgetId: string;
+  totalAmount: number;
+  spent: number;
+  remaining: number;
+  percentSpent: number;
+}
+
+export interface IPaymentOperationResult {
+  success: boolean;
+  message?: string;
+  paymentId?: string;
+}
+
+export interface IRecurringSchedule {
+  frequency: string;
+  nextRunAt: string;
+}
+
+export interface IReportFilter {
+  userId: string;
+  startDate?: string;
+  endDate?: string;
+}
+
 export interface IAccountService {
   createAccount(account: IAccount): string;
   getAccount(accountId: string): IAccount | null;
@@ -37,7 +62,7 @@ export interface IBudgetService {
   deleteBudget(budgetId: string): void;
   getBudget(budgetId: string): IBudgetPlan | null;
   recordExpense(userId: string, amount: number, category: string): boolean;
-  analyzeSpending(budgetId: string): any;
+  analyzeSpending(budgetId: string): IBudgetAnalysis | null;
   getBudgetsByUserId(userId: string): IBudgetPlan[];
   getSpendingTrends(userId: string): Array<{ category: string; amount: number; currency: string }>;
 }
@@ -60,10 +85,10 @@ export interface IGroupSavingsService {
 }
 
 export interface IPaymentsServiceBL {
-  processPayment(payment: IPayment): any;
-  scheduleRecurringPayment(payment: IPayment, schedule: any): string | null;
+  processPayment(payment: IPayment): IPaymentOperationResult;
+  scheduleRecurringPayment(payment: IPayment, schedule: IRecurringSchedule): string | null;
   cancelPayment(paymentId: string): boolean;
-  refundPayment(paymentId: string): any;
+  refundPayment(paymentId: string): IPaymentOperationResult;
   getPaymentsByUserId(userId: string): IPayment[];
 }
 
@@ -74,7 +99,7 @@ export interface IBillService {
 }
 
 export interface IReportingService {
-  generateReport(filter: any, type: string): IReport | null;
+  generateReport(filter: IReportFilter, type: string): IReport | null;
   comparePeriods(userId: string, currentStart: string, currentEnd: string, previousStart: string, previousEnd: string): { currentSpent: number; previousSpent: number; change: number; changePercent: number | null } | null;
   generateIncomeStatement(userId: string): string;
   generateMonthlySummary(userId: string): string;
