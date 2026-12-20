@@ -12,6 +12,7 @@ pipeline {
     stage('Test and coverage') {
       steps {
         dir('backend-server') { bat 'npm test' }
+        dir('frontend-client') { bat 'npm run test:ci' }
       }
       post { always { archiveArtifacts artifacts: 'backend-server/coverage/lcov.info', allowEmptyArchive: true } }
     }
@@ -33,15 +34,7 @@ pipeline {
       }
     }
     stage('Publish images to GHCR') {
-      when {
-        allOf {
-          branch 'main'
-          anyOf {
-            environment name: 'SONAR_ENABLED', value: 'false'
-            not { environment name: 'SONAR_ENABLED', value: 'true' }
-          }
-        }
-      }
+      when { branch 'main' }
       steps {
         script {
           withCredentials([usernamePassword(credentialsId: 'ghcr', usernameVariable: 'GHCR_USER', passwordVariable: 'GHCR_TOKEN')]) {

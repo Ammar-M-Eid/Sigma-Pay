@@ -74,7 +74,9 @@ jobs:
         run: docker compose build
 
   sonarqube:
-    if: ${{ vars.SONAR_HOST_URL != '' && (github.ref == 'refs/heads/main' || github.event_name == 'pull_request') }}
+    if: >-
+      ${{ vars.SONAR_HOST_URL != '' && secrets.SONAR_TOKEN != '' &&
+      (github.ref == 'refs/heads/main' || github.event_name == 'pull_request') }}
     needs: validate
     runs-on: ubuntu-latest
     steps:
@@ -85,7 +87,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: backend-server/package-lock.json
+          cache-dependency-path: |
+            backend-server/package-lock.json
+            frontend-client/package-lock.json
       - name: Generate coverage
         working-directory: backend-server
         run: npm ci --ignore-scripts && npm test
@@ -108,7 +112,7 @@ jobs:
     if: >-
       always() && github.event_name == 'push' && github.ref == 'refs/heads/main' &&
       needs.validate.result == 'success' &&
-      (vars.SONAR_HOST_URL == '' || needs.sonarqube.result == 'success')
+      (vars.SONAR_HOST_URL == '' || secrets.SONAR_TOKEN == '' || needs.sonarqube.result == 'success')
     needs: [validate, sonarqube]
     runs-on: ubuntu-latest
     permissions:

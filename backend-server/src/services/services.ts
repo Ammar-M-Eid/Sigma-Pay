@@ -23,6 +23,10 @@ import {
   INotificationServiceBL,
   ILoginActivityService,
   IBillService,
+  IBudgetAnalysis,
+  IPaymentOperationResult,
+  IRecurringSchedule,
+  IReportFilter,
 } from '../domain/serviceInterfaces';
 import {
   IAccountsRepository,
@@ -147,7 +151,7 @@ export class BudgetService implements IBudgetService {
     return false;
   }
 
-  analyzeSpending(budgetId: string): any {
+  analyzeSpending(budgetId: string): IBudgetAnalysis | null {
     const budget = this.budgetRepository.findById(budgetId);
     if (budget) {
       const percentSpent = (budget.spent / budget.totalAmount.amount) * 100;
@@ -293,7 +297,7 @@ export class GroupSavingsService implements IGroupSavingsService {
 export class PaymentsServiceBL implements IPaymentsServiceBL {
   constructor(private paymentRepository: IPaymentRepository) {}
 
-  processPayment(payment: IPayment): any {
+  processPayment(payment: IPayment): IPaymentOperationResult {
     if (payment.state !== 'Pending') {
       return { success: false, message: 'Payment must be pending before processing' };
     }
@@ -306,7 +310,7 @@ export class PaymentsServiceBL implements IPaymentsServiceBL {
     return { success: true, paymentId: payment.paymentId };
   }
 
-  scheduleRecurringPayment(payment: IPayment, schedule: any): string | null {
+  scheduleRecurringPayment(payment: IPayment, schedule: IRecurringSchedule): string | null {
     if (payment.state !== 'Pending') return null;
     payment.paymentId ||= uuidv4();
     payment.state = 'Scheduled';
@@ -324,7 +328,7 @@ export class PaymentsServiceBL implements IPaymentsServiceBL {
     return true;
   }
 
-  refundPayment(paymentId: string): any {
+  refundPayment(paymentId: string): IPaymentOperationResult {
     const payment = this.paymentRepository.findById(paymentId);
     if (payment?.state === 'Completed') {
       payment.state = 'Refunded';
@@ -381,7 +385,7 @@ export class ReportingService implements IReportingService {
     return { currentSpent, previousSpent, change, changePercent: previousSpent === 0 ? null : Number((change / previousSpent * 100).toFixed(2)) };
   }
 
-  generateReport(filter: any, type: string): IReport | null {
+  generateReport(filter: IReportFilter, type: string): IReport | null {
     if (!filter?.userId || !['monthly', 'income', 'spending'].includes(type)) return null;
     const start = filter.startDate ? new Date(`${filter.startDate}T00:00:00`).getTime() : Number.NEGATIVE_INFINITY;
     const end = filter.endDate ? new Date(`${filter.endDate}T23:59:59.999`).getTime() : Number.POSITIVE_INFINITY;
