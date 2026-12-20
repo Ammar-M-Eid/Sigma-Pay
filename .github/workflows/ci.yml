@@ -36,7 +36,7 @@ jobs:
         run: docker compose build
 
   sonarqube:
-    if: ${{ vars.SONAR_HOST_URL != '' }}
+    if: ${{ vars.SONAR_HOST_URL != '' && (github.ref == 'refs/heads/main' || github.event_name == 'pull_request') }}
     needs: validate
     runs-on: ubuntu-latest
     steps:

@@ -26,12 +26,12 @@ The team accepts TypeScript unit tests and does not want JUnit. Tests in `backen
 4. Configure the project quality gate and ensure the token can read its result.
 5. Verify a pull request run fails when the quality gate fails.
 
-GitHub Actions skips the SonarQube job unless `SONAR_HOST_URL` is configured, then requires `SONAR_TOKEN` and enforces the returned gate before publishing. A successful scan upload does not mean the quality gate passed: if the gate check returns HTTP 403, verify the host URL and the token's access to the project and gate result. Jenkins waits for its SonarQube webhook. The Jenkinsfile uses Windows `bat` steps and therefore needs a Windows agent; change its shell steps if the team uses Linux agents.
+GitHub Actions runs SonarQube for pull requests and the `main` branch when `SONAR_HOST_URL` is configured, then requires `SONAR_TOKEN` and enforces the returned gate before publishing. Other branch pushes still run the build and test validation but skip SonarQube: SonarCloud accepts their analysis uploads, but the quality-gate lookup returns HTTP 403 for that branch context. Jenkins waits for its SonarQube webhook. The Jenkinsfile uses Windows `bat` steps and therefore needs a Windows agent; change its shell steps if the team uses Linux agents.
 
 ### SonarQube troubleshooting
 
 - `You are running CI analysis while Automatic Analysis is enabled`: disable Automatic Analysis in the SonarCloud project settings and rerun the workflow.
-- `curl: (22) ... 403` during **Enforce quality gate**: analysis completed, but the workflow could not read the gate result. Check that `SONAR_HOST_URL` points to the analyzed project and that `SONAR_TOKEN` has the required project access.
+- `curl: (22) ... 403` during **Enforce quality gate**: analysis completed, but the workflow could not read the gate result. Non-main branch pushes skip SonarQube; for a failure on a pull request or `main`, check that `SONAR_HOST_URL` points to the analyzed project and that `SONAR_TOKEN` has the required project access.
 
 ## Hosted pipeline validation
 
