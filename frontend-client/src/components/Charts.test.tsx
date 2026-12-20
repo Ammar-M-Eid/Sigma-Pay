@@ -8,8 +8,21 @@ import {
 
 jest.mock('recharts', () => {
   const React = jest.requireActual('react') as typeof import('react');
-  const Container = ({ children }: { children?: React.ReactNode }) =>
-    React.createElement('div', null, children);
+  const Container = ({
+    children,
+    label,
+    formatter,
+  }: {
+    children?: React.ReactNode;
+    label?: (point: { name: string; value: number }) => string;
+    formatter?: (value: number) => string;
+  }) => React.createElement(
+    'div',
+    null,
+    label?.({ name: 'Food', value: 25 }),
+    formatter?.(25),
+    children
+  );
 
   return {
     Bar: Container,
@@ -49,12 +62,14 @@ describe('Charts', () => {
     act(() => root.render(
       <>
         <LineChartComponent data={data} title="Spending" dataKey="value" />
-        <BarChartComponent data={data} title="Income" dataKey="value" color="#123456" />
+        <BarChartComponent data={data} title="Income" dataKey="value" />
         <PieChartComponent data={data} title="Categories" dataKey="value" />
       </>
     ));
 
     expect(Array.from(container.querySelectorAll('h3')).map((heading) => heading.textContent))
       .toEqual(['Spending', 'Income', 'Categories']);
+    expect(container.textContent).toContain('Food: $25');
+    expect(container.textContent).toContain('$25');
   });
 });
