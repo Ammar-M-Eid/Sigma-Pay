@@ -5,6 +5,11 @@ on:
   push:
     branches: ['**']
   workflow_dispatch:
+    inputs:
+      pull_request_number:
+        description: Optional PR number to scan as a pull request
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -75,7 +80,8 @@ jobs:
 
   sonarqube:
     if: >-
-      github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
+      github.ref == 'refs/heads/main' || github.event_name == 'pull_request' ||
+      github.event_name == 'workflow_dispatch'
     needs: validate
     runs-on: ubuntu-latest
     env:
@@ -105,10 +111,27 @@ jobs:
       - name: SonarQube scan
         if: env.SONAR_TOKEN != ''
         uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        with:
+          args: >-
+            ${{ inputs.pull_request_number != '' && format('-Dsonar.pullrequest.key={0} -Dsonar.pullrequest.branch={1} -Dsonar.pullrequest.base=main', inputs.pull_request_number, github.ref_name) || '' }}
       - name: Enforce quality gate
-        if: env.SONAR_TOKEN != ''
+        if: >-
+          env.SONAR_TOKEN != '' &&
+          (github.event_name != 'workflow_dispatch' || inputs.pull_request_number != '')
         uses: SonarSource/sonarqube-quality-gate-action@7a5fffe8e523c40e0c740b6bc2712ab503e52efa # v1.2.1
         timeout-minutes: 5
+      - name: Report failed SonarCloud quality gate conditions
+        if: failure() && env.SONAR_TOKEN != ''
+        run: |
+          curl --fail --silent --show-error --user "$SONAR_TOKEN:" \
+            "$SONAR_HOST_URL/api/qualitygates/project_status?projectKey=Ammar-M-Eid_Sigma-Pay&branch=main" \
+            | jq -r '"Quality Gate: \(.projectStatus.status)", (.projectStatus.conditions[] | select(.status == "ERROR") | "Failed: \(.metricKey) actual=\(.actualValue) comparator=\(.comparator) threshold=\(.errorThreshold)")'
+          curl --fail --silent --show-error --user "$SONAR_TOKEN:" \
+            "$SONAR_HOST_URL/api/measures/component?component=Ammar-M-Eid_Sigma-Pay&branch=main&metricKeys=new_coverage,new_lines_to_cover,new_uncovered_lines,new_duplicated_lines,new_duplicated_lines_density" \
+            | jq -r '.component.measures[] | "\(.metric)=\(.value // .period.value // .periods[0].value // "n/a")"'
+          curl --fail --silent --show-error --user "$SONAR_TOKEN:" \
+            "$SONAR_HOST_URL/api/measures/component_tree?component=Ammar-M-Eid_Sigma-Pay&branch=main&ps=500&metricKeys=new_coverage,new_lines_to_cover,new_uncovered_lines,new_duplicated_lines,new_duplicated_lines_density" \
+            | jq -r '.components[] | select(.qualifier == "FIL") | [.path, ([.measures[]? | select(.metric == "new_coverage") | (.value // .period.value // .periods[0].value)] | first // "n/a"), ([.measures[]? | select(.metric == "new_uncovered_lines") | (.value // .period.value // .periods[0].value)] | first // "0"), ([.measures[]? | select(.metric == "new_duplicated_lines") | (.value // .period.value // .periods[0].value)] | first // "0")] | select(.[2] != "0" or .[3] != "0") | @tsv'
       - name: Explain skipped SonarCloud scan
         if: env.SONAR_TOKEN == ''
         run: echo "::notice title=SonarCloud scan skipped::Add the repository secret SONAR_TOKEN to enable SonarCloud analysis."
