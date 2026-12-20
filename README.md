@@ -3,6 +3,9 @@
 SigmaPay is a React and TypeScript personal finance demo with an Express API.
 It runs locally without Supabase credentials or a database.
 
+See the [documentation index](DOCS/README.md) for architecture, implementation,
+testing, deployment, and project-delivery documents.
+
 ## Run with Docker Compose
 
 Requirements: Docker Desktop (or Docker Engine) with Compose enabled.

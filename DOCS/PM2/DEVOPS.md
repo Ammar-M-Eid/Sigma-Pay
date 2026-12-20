@@ -21,11 +21,20 @@ The team accepts TypeScript unit tests and does not want JUnit. Tests in `backen
 
 1. Set repository variable `SONAR_HOST_URL` to the team's SonarQube server.
 2. Add secret `SONAR_TOKEN` with a project analysis token.
-3. Configure the project quality gate on the SonarQube server.
-4. Verify a pull request run fails when the quality gate fails.
+3. Disable SonarCloud Automatic Analysis for the project when using this CI scanner.
+   Running both analysis modes causes the scanner to fail before uploading its report.
+4. Configure the project quality gate and ensure the token can read its result.
+5. Verify a pull request run fails when the quality gate fails.
 
-Until the server and credentials exist, no passing SonarQube quality gate can be claimed. GitHub Actions skips the SonarQube job unless `SONAR_HOST_URL` is configured, then requires `SONAR_TOKEN` and enforces the returned gate. Jenkins waits for its SonarQube webhook. The Jenkinsfile uses Windows `bat` steps and therefore needs a Windows agent; change its shell steps if the team uses Linux agents.
+GitHub Actions skips the SonarQube job unless `SONAR_HOST_URL` is configured, then requires `SONAR_TOKEN` and enforces the returned gate before publishing. A successful scan upload does not mean the quality gate passed: if the gate check returns HTTP 403, verify the host URL and the token's access to the project and gate result. Jenkins waits for its SonarQube webhook. The Jenkinsfile uses Windows `bat` steps and therefore needs a Windows agent; change its shell steps if the team uses Linux agents.
 
-## Hosted pull-request validation
+### SonarQube troubleshooting
 
-PR [#9](https://github.com/Ammar-M-Eid/Sigma-Pay/pull/9) includes the M2 implementation. GitHub Actions run [45649665792](https://github.com/Ammar-M-Eid/Sigma-Pay/actions/runs/45649665792) passed its validation job for commit 78c7f86 on 2026-11-25. The SonarQube job was skipped because SONAR_HOST_URL is not configured; the image publishing job was skipped because this was a pull request. Configure the SonarQube URL and token to produce hosted quality-gate evidence.
+- `You are running CI analysis while Automatic Analysis is enabled`: disable Automatic Analysis in the SonarCloud project settings and rerun the workflow.
+- `curl: (22) ... 403` during **Enforce quality gate**: analysis completed, but the workflow could not read the gate result. Check that `SONAR_HOST_URL` points to the analyzed project and that `SONAR_TOKEN` has the required project access.
+
+## Hosted pipeline validation
+
+Historical PR [#9](https://github.com/Ammar-M-Eid/Sigma-Pay/pull/9) passed its validation job in [run 45649665792](https://github.com/Ammar-M-Eid/Sigma-Pay/actions/runs/45649665792) for commit 78c7f86 on 2026-11-25; SonarQube was skipped for that run.
+
+The later main-branch push [run 46181754362](https://github.com/Ammar-M-Eid/Sigma-Pay/actions/runs/46181754362) completed validation, the SonarQube scan and quality gate, and image publishing. Its companion [GitHub Pages run 46181754322](https://github.com/Ammar-M-Eid/Sigma-Pay/actions/runs/46181754322) also completed deployment. A subsequent manual CI run [50671973570](https://github.com/Ammar-M-Eid/Sigma-Pay/actions/runs/50671973570) passed validation and the quality gate; publishing was skipped as expected for a manual dispatch.
