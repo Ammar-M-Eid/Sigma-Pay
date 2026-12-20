@@ -21,6 +21,12 @@ jobs:
           cache-dependency-path: |
             backend-server/package-lock.json
             frontend-client/package-lock.json
+      - uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165 # v4.6.2
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+          cache-dependency-path: verification/java/pom.xml
       - name: Build backend
         working-directory: backend-server
         run: npm ci --ignore-scripts && npm test
@@ -32,11 +38,43 @@ jobs:
       - name: Build frontend
         working-directory: frontend-client
         run: npm ci --ignore-scripts && npm run test:ci && npm run build
+      - name: Upload frontend coverage
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: frontend-coverage
+          path: frontend-client/coverage
+      - name: Start backend for Java API tests
+        run: |
+          node backend-server/dist/server.js > "$RUNNER_TEMP/sigmapay-api.log" 2>&1 &
+          echo "$!" > "$RUNNER_TEMP/sigmapay-api.pid"
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:3001/health >/dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/sigmapay-api.log"
+          exit 1
+      - name: Run JUnit API contract tests
+        run: mvn --batch-mode --file verification/java/pom.xml test
+      - name: Stop backend after API tests
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/sigmapay-api.pid" ]; then
+            kill "$(cat "$RUNNER_TEMP/sigmapay-api.pid")" 2>/dev/null || true
+          fi
+      - name: Upload JUnit results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: junit-api-contract-results
+          path: verification/java/target/surefire-reports
+          if-no-files-found: warn
       - name: Build container images
         run: docker compose build
 
   sonarqube:
-    if: ${{ vars.SONAR_HOST_URL != '' }}
+    if: ${{ vars.SONAR_HOST_URL != '' && (github.ref == 'refs/heads/main' || github.event_name == 'pull_request') }}
     needs: validate
     runs-on: ubuntu-latest
     steps:

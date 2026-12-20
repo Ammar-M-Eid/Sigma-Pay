@@ -15,18 +15,18 @@ The proposal is the scope baseline. It describes the running app as a mock proto
 | Notification alert object, sequence and communication diagrams | `notification-*.puml`; `NotificationServiceBL` and `INotificationRepository` | `backend-server/test/notification-scenario.test.ts` checks the alert fixture and save/find calls |
 | Payment object, sequence, communication and state diagrams | `payment-*.puml`; `PaymentsServiceBL` and `IPaymentRepository` | `backend-server/test/payment-state.test.ts` checks valid and invalid transitions plus repository calls |
 | Goal state diagram | `goal-state.puml`; `GoalService.contributeToGoal` | `goal-scenario.test.ts` verifies Active to Completed at the target amount |
-| CI coverage | `.github/workflows/ci.yml`; `backend-server/package.json` | TypeScript service tests run via Node test and `c8`; latest local result is recorded in the delivery summary, not as a hosted Actions result |
-| GitHub Actions | `.github/workflows/ci.yml` | `npm test` builds and runs 13 Node tests with `c8`; frontend build and Docker image builds remain in validation |
+| CI coverage | `.github/workflows/ci.yml`; backend/frontend manifests; `verification/java/pom.xml` | Backend Node tests use `c8`; frontend tests use Jest; JUnit runs HTTP contracts against the Node API and Mockito tests the Java HTTP client |
+| GitHub Actions | `.github/workflows/ci.yml` | Builds and runs 41 backend tests, 11 frontend tests, and 11 JUnit tests; uploads coverage and JUnit results and builds Docker images |
 | SonarQube | `sonar-project.properties`, CI SonarQube job | Configure repository secret `SONAR_TOKEN` and variable `SONAR_HOST_URL`; quality gate runs after scan |
 | Jenkins | Root `Jenkinsfile` | Configure Jenkins NodeJS tool `Node 22`, SonarQube installation `SigmaPay SonarQube`, and scanner on PATH |
 | Sprint plan and burndown | `A:\CS Study\7th Sem\Advanced\SigmaPay_SprintPlan_and_Burndown.xlsx` | Jira board: [SCRUM backlog](https://aiu-team-jkoscu8b.atlassian.net/jira/software/projects/SCRUM/boards/1/backlog) |
 | Jira burndown reconstruction | `DOCS/PM2/sprint0-burndown-jira-derived.svg`; attached to [SCRUM-47](https://aiu-team-jkoscu8b.atlassian.net/browse/SCRUM-47); Sprint 0 issue history for SCRUM-18, SCRUM-20, SCRUM-22 | Derived chart is based on Jira dates and issue transitions; it is not the native Jira screenshot |
 
-The last local `npm test` run passed 13/13 TypeScript tests. `c8` reported 63.83% statement and line coverage, 89.41% branch coverage, and 52.80% function coverage across the service and feature hub files. This is local evidence; the hosted check remains the source for CI status.
+The current local backend run passed 41/41 tests with 80.42% statement/line, 87.14% branch, and 82.74% function coverage. Frontend coverage is 19.34% statements, 9.76% branches, 28.97% functions, and 20.98% lines; the API client itself is at 98.94% statements and 98.87% lines. JUnit passed 11 tests locally. These coverage figures are scoped to their respective test runners; the hosted Actions run is the source for pipeline status.
 
 ## Language and test framework decision
 
-The deployed backend is TypeScript/Node.js. The team explicitly accepts TypeScript unit tests and rejects JUnit for this project. The committed `.test.ts` files use Node's built in test runner through `tsx` and repository spies, so they exercise the TypeScript services and verify the interactions modeled by the communication diagrams. Coverage is collected by `c8`.
+The deployed backend is TypeScript/Node.js. Its `.test.ts` unit tests use Node's built-in test runner through `tsx` and repository spies, exercising the TypeScript services and the interactions modeled by the communication diagrams; coverage is collected by `c8`. The separate Java module supplements these tests with JUnit/Mockito HTTP contracts against the running Node API. It does not duplicate or replace backend implementation.
 
 ## Remaining PM2 evidence
 
