@@ -2,7 +2,7 @@
 
 **Course:** CSE454 | **Project:** SigmaPay personal finance demo | **Evidence date:** 2026-12-20
 
-**Build under test:** current `docs/ci-and-project-organization` branch changes
+**Build under test:** `f0686a50ac247ca212ce1fb366a8eadddff68aa9` on `docs/ci-and-project-organization`
 
 ## 1. Executive summary
 
@@ -150,6 +150,17 @@ test checks the Java client's request construction and response handling.
 
 ## 6. Reproduction and pipeline
 
+| Hosted evidence | Result |
+| --- | --- |
+| GitHub Actions | [CI run #76](https://github.com/Ammar-M-Eid/Sigma-Pay/actions/runs/50678150904) |
+| Commit | `f0686a50ac247ca212ce1fb366a8eadddff68aa9` |
+| Trigger | Manual dispatch on the feature branch |
+| Result | **Success** — validation, tests, coverage uploads, JUnit results, and Docker image build passed |
+| Conditional jobs | SonarQube and publishing were skipped, as configured for a manual feature-branch run |
+| Artifacts | `backend-coverage`, `frontend-coverage`, and `junit-api-contract-results` |
+
+![Successful GitHub Actions CI run showing validation, artifacts, and conditional jobs](assets/ci-run-50678150904.png)
+
 From the repository root, install each module's locked dependencies and run:
 
 ```sh
@@ -171,7 +182,9 @@ mvn --batch-mode --file verification/java/pom.xml test
 GitHub Actions performs the same backend/frontend checks, starts the built API,
 runs JUnit contract tests, builds the Docker Compose images, and uploads backend
 coverage, frontend coverage, and JUnit XML results as artifacts. The hosted
-workflow run and screenshot are included with the final submitted PDF.
+workflow run and screenshot are included in the submitted PDF. The run emitted a
+non-blocking notice that the pinned GitHub Actions currently target Node.js 20,
+which GitHub is transitioning to Node.js 24.
 
 ## 7. Scope and limitations
 

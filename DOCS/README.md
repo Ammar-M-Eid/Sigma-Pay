@@ -31,7 +31,7 @@ instructions. Documents are grouped by their primary purpose:
 
 - [Test report](reports/TEST_REPORT.md)
 - [Submitted test report PDF](submission/SigmaPay_Test_Report.pdf)
-- [Validation report](reports/VALIDATION_REPORT.md)
+- [Legacy design deliverable validation (2025)](reports/VALIDATION_REPORT.md)
 - [Project summary](reports/SUMMARY.md)
 - [Update notes](reports/UPDATE_NOTES.md)
 - `reports/Deliverable1_Final_Report.txt` contains the first deliverable report.
