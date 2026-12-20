@@ -114,7 +114,7 @@ jobs:
         if: failure() && env.SONAR_TOKEN != ''
         run: |
           curl --fail --silent --show-error --user "$SONAR_TOKEN:" \
-            "$SONAR_HOST_URL/api/qualitygates/project_status?projectKey=Ammar-M-Eid_Sigma-Pay&branch=$GITHUB_REF_NAME" \
+            "$SONAR_HOST_URL/api/qualitygates/project_status?projectKey=Ammar-M-Eid_Sigma-Pay&branch=main" \
             | jq -r '"Quality Gate: \(.projectStatus.status)", (.projectStatus.conditions[] | select(.status == "ERROR") | "Failed: \(.metricKey) actual=\(.actualValue) comparator=\(.comparator) threshold=\(.errorThreshold)")'
       - name: Explain skipped SonarCloud scan
         if: env.SONAR_TOKEN == ''
