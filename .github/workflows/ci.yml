@@ -116,6 +116,9 @@ jobs:
           curl --fail --silent --show-error --user "$SONAR_TOKEN:" \
             "$SONAR_HOST_URL/api/qualitygates/project_status?projectKey=Ammar-M-Eid_Sigma-Pay&branch=main" \
             | jq -r '"Quality Gate: \(.projectStatus.status)", (.projectStatus.conditions[] | select(.status == "ERROR") | "Failed: \(.metricKey) actual=\(.actualValue) comparator=\(.comparator) threshold=\(.errorThreshold)")'
+          curl --fail --silent --show-error --user "$SONAR_TOKEN:" \
+            "$SONAR_HOST_URL/api/measures/component_tree?component=Ammar-M-Eid_Sigma-Pay&branch=main&qualifiers=FIL&ps=500&metricKeys=new_coverage,new_lines_to_cover,new_uncovered_lines,new_duplicated_lines,new_duplicated_lines_density" \
+            | jq -r '.components[] | [.path, ([.measures[]? | select(.metric == "new_coverage") | .value] | first // "n/a"), ([.measures[]? | select(.metric == "new_uncovered_lines") | .value] | first // "0"), ([.measures[]? | select(.metric == "new_duplicated_lines") | .value] | first // "0")] | select(.[2] != "0" or .[3] != "0") | @tsv'
       - name: Explain skipped SonarCloud scan
         if: env.SONAR_TOKEN == ''
         run: echo "::notice title=SonarCloud scan skipped::Add the repository secret SONAR_TOKEN to enable SonarCloud analysis."
