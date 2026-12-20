@@ -45,7 +45,7 @@ The source specification also lists non-functional accuracy, performance and sec
 Fixtures use in-memory repositories and local HTTP requests. Expected and actual results below match the latest passing local run.
 
 | ID | Requirement (SRS FR) | Description | Input | Expected result | Actual result | Status |
-| --- | --- | --- | --- | --- | --- |
+| --- | --- | --- | --- | --- | --- | --- |
 | TC-ACCOUNT-001 | FR 1.1 | Look up account | Existing `A-204`; missing ID | Existing object returned; missing ID returns null | Matched | PASS |
 | TC-ACCOUNT-002 | FR 1.1 | Account repository operations | Account `A-204`; user `U-7` | Create, update, save, and delete delegate to repositories in order | Matched | PASS |
 | TC-AUTH-001 | FR 1.7 | Login history | Two events for `U-1`, one for `U-2` | Each user receives only their own events | Matched | PASS |
