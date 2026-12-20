@@ -89,16 +89,16 @@ present in the linked test source.
 
 ### Backend test source
 
-- [Account repository cases](../../backend-server/test/account-scenario.test.ts)
-- [Account and authentication controller cases](../../backend-server/test/account-controller-scenario.test.ts)
-- [Billing, reporting, and login-activity cases](../../backend-server/test/billing-report-scenarios.test.ts)
-- [Budget cases](../../backend-server/test/budget-scenario.test.ts) and [budget/goal edge cases](../../backend-server/test/service-edge-cases.test.ts)
-- [Goal cases](../../backend-server/test/goal-scenario.test.ts)
-- [Group savings cases](../../backend-server/test/group-savings.test.ts)
-- [Payment transitions](../../backend-server/test/payment-state.test.ts)
-- [PDF exports, group targets, budget trends, and report comparisons](../../backend-server/test/pdf-report-export.test.ts)
-- [Notifications](../../backend-server/test/notification-scenario.test.ts)
-- [Investment and learning features](../../backend-server/test/feature-hub-scenario.test.ts)
+- [Account repository cases](https://github.com/Ammar-M-Eid/Sigma-Pay/blob/f0686a50ac247ca212ce1fb366a8eadddff68aa9/backend-server/test/account-scenario.test.ts)
+- [Account and authentication controller cases](https://github.com/Ammar-M-Eid/Sigma-Pay/blob/f0686a50ac247ca212ce1fb366a8eadddff68aa9/backend-server/test/account-controller-scenario.test.ts)
+- [Billing, reporting, and login-activity cases](https://github.com/Ammar-M-Eid/Sigma-Pay/blob/f0686a50ac247ca212ce1fb366a8eadddff68aa9/backend-server/test/billing-report-scenarios.test.ts)
+- [Budget cases](https://github.com/Ammar-M-Eid/Sigma-Pay/blob/f0686a50ac247ca212ce1fb366a8eadddff68aa9/backend-server/test/budget-scenario.test.ts) and [budget/goal edge cases](https://github.com/Ammar-M-Eid/Sigma-Pay/blob/f0686a50ac247ca212ce1fb366a8eadddff68aa9/backend-server/test/service-edge-cases.test.ts)
+- [Goal cases](https://github.com/Ammar-M-Eid/Sigma-Pay/blob/f0686a50ac247ca212ce1fb366a8eadddff68aa9/backend-server/test/goal-scenario.test.ts)
+- [Group savings cases](https://github.com/Ammar-M-Eid/Sigma-Pay/blob/f0686a50ac247ca212ce1fb366a8eadddff68aa9/backend-server/test/group-savings.test.ts)
+- [Payment transitions](https://github.com/Ammar-M-Eid/Sigma-Pay/blob/f0686a50ac247ca212ce1fb366a8eadddff68aa9/backend-server/test/payment-state.test.ts)
+- [PDF exports, group targets, budget trends, and report comparisons](https://github.com/Ammar-M-Eid/Sigma-Pay/blob/f0686a50ac247ca212ce1fb366a8eadddff68aa9/backend-server/test/pdf-report-export.test.ts)
+- [Notifications](https://github.com/Ammar-M-Eid/Sigma-Pay/blob/f0686a50ac247ca212ce1fb366a8eadddff68aa9/backend-server/test/notification-scenario.test.ts)
+- [Investment and learning features](https://github.com/Ammar-M-Eid/Sigma-Pay/blob/f0686a50ac247ca212ce1fb366a8eadddff68aa9/backend-server/test/feature-hub-scenario.test.ts)
 
 ## 4. JUnit and Mockito test cases
 
@@ -122,9 +122,9 @@ test checks the Java client's request construction and response handling.
 
 ### JUnit test source
 
-- [Live API contract tests](../../verification/java/src/test/java/com/sigmapay/SigmaPayApiContractTest.java)
-- [JUnit/Mockito HTTP client test](../../verification/java/src/test/java/com/sigmapay/ApiTestClientTest.java)
-- [Maven test configuration](../../verification/java/pom.xml)
+- [Live API contract tests](https://github.com/Ammar-M-Eid/Sigma-Pay/blob/f0686a50ac247ca212ce1fb366a8eadddff68aa9/verification/java/src/test/java/com/sigmapay/SigmaPayApiContractTest.java)
+- [JUnit/Mockito HTTP client test](https://github.com/Ammar-M-Eid/Sigma-Pay/blob/f0686a50ac247ca212ce1fb366a8eadddff68aa9/verification/java/src/test/java/com/sigmapay/ApiTestClientTest.java)
+- [Maven test configuration](https://github.com/Ammar-M-Eid/Sigma-Pay/blob/f0686a50ac247ca212ce1fb366a8eadddff68aa9/verification/java/pom.xml)
 
 ## 5. Frontend test cases
 
@@ -144,9 +144,9 @@ test checks the Java client's request construction and response handling.
 
 ### Frontend test source
 
-- [API client tests](../../frontend-client/src/api/apiClient.test.ts)
-- [Authentication page tests](../../frontend-client/src/pages/AuthPage.test.tsx)
-- [Header/navigation tests](../../frontend-client/src/components/Header.test.tsx)
+- [API client tests](https://github.com/Ammar-M-Eid/Sigma-Pay/blob/f0686a50ac247ca212ce1fb366a8eadddff68aa9/frontend-client/src/api/apiClient.test.ts)
+- [Authentication page tests](https://github.com/Ammar-M-Eid/Sigma-Pay/blob/f0686a50ac247ca212ce1fb366a8eadddff68aa9/frontend-client/src/pages/AuthPage.test.tsx)
+- [Header/navigation tests](https://github.com/Ammar-M-Eid/Sigma-Pay/blob/f0686a50ac247ca212ce1fb366a8eadddff68aa9/frontend-client/src/components/Header.test.tsx)
 
 ## 6. Reproduction and pipeline
 
@@ -172,10 +172,18 @@ cd ../frontend-client
 npm ci --ignore-scripts
 npm run test:ci
 npm run build
+```
 
-cd ..
+After the backend has been built, start the API in a separate terminal from
+the repository root:
+
+```sh
 node backend-server/dist/server.js
-# In another terminal, with the backend running:
+```
+
+In another terminal, with the API running, execute the JUnit checks:
+
+```sh
 mvn --batch-mode --file verification/java/pom.xml test
 ```
 
