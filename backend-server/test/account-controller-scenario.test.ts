@@ -145,3 +145,59 @@ test('TC-AUTH-009 enables, disables, and deletes an existing account', () => {
   assert.equal(controller.ctlGetAccountDetails(created.userId), null);
   assert.equal(controller.ctlDeleteAccount('missing-user'), false);
 });
+
+test('TC-CONTROLLER-001 exercises budget, goal, group, report, payment, notification, and bill operations', () => {
+  const { controller, userRepository } = controllerFixture();
+  userRepository.save({
+    userId: 'demo-user',
+    credentials: { username: 'demo', passwordHash: 'stored-hash' },
+    profile: { email: 'demo@example.com', phone: '201000000000' },
+    securitySettings: { twoFactorEnabled: false, accountStatus: 'Active' },
+  });
+  assert.equal(controller.ctlDemoLogin()?.userId, 'demo-user');
+
+  const budget = controller.ctlCreateBudget('demo-user', 100, '2026-01-01', '2026-12-31', ['food']);
+  assert.ok(budget);
+  assert.equal(controller.ctlRecordExpense('demo-user', 25, 'food', '2026-06-01', 'card'), true);
+  assert.equal(controller.ctlGetBudgets('demo-user')[0].spent, 25);
+  assert.equal(controller.ctlGetBudgetTrends('demo-user')[0].amount, 25);
+
+  const goal = controller.ctlSetGoal('demo-user', 'savings', 200, '2030-01-01', 'high');
+  assert.ok(goal);
+  assert.equal(controller.ctlGetGoals('demo-user').length, 1);
+  assert.ok(controller.ctlTrackProgress('demo-user', goal.goalId, true));
+  assert.equal(controller.ctlContributeToGoal('demo-user', goal.goalId, 50), true);
+  assert.equal(controller.ctlContributeToGoal('demo-user', 'missing-goal', 50), false);
+
+  const group = controller.ctlCreateGroup('Travel fund', ['demo-user'], 500);
+  assert.ok(group);
+  assert.equal(controller.ctlAddMember(group.groupId, 'friend'), true);
+  assert.equal(controller.ctlProcessDeposit(group.groupId, 'demo-user', 75), true);
+  assert.equal(controller.ctlRequestGroupWithdrawal(group.groupId, 'demo-user', 25), true);
+  assert.match(controller.ctlGenerateGroupReport(group.groupId), /demo-user: 75 USD/);
+
+  assert.match(controller.ctlGenerateIncomeStatement('demo-user'), /Income Statement/);
+  assert.match(controller.ctlGenerateMonthlySummary('demo-user'), /Monthly Summary/);
+  const report = controller.ctlGenerateReport('demo-user', 'spending');
+  assert.ok(report);
+  assert.ok(controller.ctlExportToPDF('demo-user', 'spending')?.toString('ascii').startsWith('%PDF'));
+  assert.ok(controller.ctlCompareReportPeriods('demo-user', '2026-01-01', '2026-12-31', '2025-01-01', '2025-12-31'));
+
+  assert.equal(controller.ctlProcessPayment('demo-user', 'card', 20, 'merchant'), true);
+  const payment = controller.ctlGetPayments('demo-user')[0];
+  assert.equal(controller.ctlRequestRefund('demo-user', payment.paymentId, 20, 'duplicate'), true);
+  const scheduled = controller.ctlSchedulePayment('demo-user', 'card', 10, 'merchant', 'monthly', '2030-01-01');
+  assert.ok(scheduled);
+  assert.equal(controller.ctlCancelPayment('demo-user', scheduled.paymentId), true);
+  assert.equal(controller.ctlVerifyPaymentMethod('demo-user', 'card', '123'), true);
+
+  assert.equal(controller.ctlSetNotificationPreference('demo-user', 'email', true), true);
+  assert.deepEqual(controller.ctlGetNotificationPreferences('demo-user'), { email: true });
+  assert.equal(controller.ctlSendAlert('demo-user', 'Budget reminder'), true);
+  assert.equal(controller.ctlGetNotificationHistory('demo-user').length, 1);
+
+  const bill = controller.ctlCreateBill('demo-user', 'Utility', 'account-1', 30, '2030-01-01', false);
+  assert.ok(bill);
+  assert.equal(controller.ctlGetBills('demo-user').length, 1);
+  assert.equal(controller.ctlPayBill(bill.billId, 'demo-user')?.status, 'Paid');
+});
