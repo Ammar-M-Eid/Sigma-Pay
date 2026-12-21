@@ -98,4 +98,4 @@ services:
       api-gateway:
         condition: service_healthy
     ports:
-      - "3000:80"
+      - "3000:8080"

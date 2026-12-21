@@ -33,6 +33,8 @@ Each domain service is a separate container using the same backend image, with a
 gateway in front. The feature hub provides educational and illustrative functionality; it
 does not claim live market, card, advisor, partner, or bank connections.
 
+The frontend container uses a non-root Nginx user on internal port 8080. Compose publishes it at the same public port 3000.
+
 Check service status with `docker compose ps`. Stop and remove the containers with
 `docker compose down`.
 
