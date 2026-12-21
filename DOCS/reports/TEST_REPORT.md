@@ -2,7 +2,7 @@
 
 **Course:** CSE454 | **Project:** SigmaPay personal finance demo | **Evidence date:** 2026-12-21
 
-**Build under test:** CI/CD testing update based on main commit `eed83a1`; locally verified on 2026-12-21. Historical pipeline evidence below is identified by its own commit.
+**Build under test:** main commit `2ffcb079857caef84647a223a2570a986411705b` (verified in GitHub Actions on 2026-12-21). Docker security hardening is validated by the subsequent workflow.
 
 ## 1. Executive summary
 
@@ -173,6 +173,17 @@ Test code: [verification/tools.test.cjs](../../verification/tools.test.cjs).
 
 ## 7. Reproduction and pipeline
 
+| Current main pipeline evidence | Result |
+| --- | --- |
+| GitHub Actions | [CI run 50769332113](https://github.com/Ammar-M-Eid/Sigma-Pay/actions/runs/50769332113) |
+| Commit | `2ffcb079857caef84647a223a2570a986411705b` |
+| Validation | **Success** — 76 tests passed, container stack healthy, frontend assets served |
+| SonarQube | **Quality gate passed** — 85.7% overall coverage; 91.6% new-code coverage; 0% duplication; 0 bugs |
+| GHCR | Backend and frontend images published successfully |
+| GitHub Pages | [Deployment succeeded](https://github.com/Ammar-M-Eid/Sigma-Pay/actions/runs/50770535096) |
+| Artifacts | Backend, frontend and verification LCOV reports; JUnit XML; SonarQube report |
+
+The following historical workflow screenshot documents the earlier test submission.
 | Hosted evidence | Result |
 | --- | --- |
 | GitHub Actions | [CI run #76](https://github.com/Ammar-M-Eid/Sigma-Pay/actions/runs/50678150904) |
@@ -211,7 +222,7 @@ node verification/smoke-frontend.cjs
 docker compose -p sigmapay-ci down --remove-orphans
 ```
 
-GitHub Actions runs the backend/frontend and verification-tool tests, builds and starts the Compose stack, executes JUnit through the API gateway, and verifies the frontend bundles. It produces coverage, JUnit XML, and SonarQube reports. The historical hosted workflow run and screenshot document the earlier submission. The run emitted a
+GitHub Actions runs the backend/frontend and verification-tool tests, builds and starts the Compose stack, executes JUnit through the API gateway, and verifies the frontend bundles. It produces coverage, JUnit XML, and SonarQube reports. The earlier workflow run emitted a
 non-blocking notice that the pinned GitHub Actions currently target Node.js 20,
 which GitHub is transitioning to Node.js 24.
 
