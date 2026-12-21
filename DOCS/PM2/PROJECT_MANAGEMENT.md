@@ -1,71 +1,64 @@
 # PM2 project management evidence
 
-Sources: `SigmaPay_SprintPlan_and_Burndown.xlsx` plus the connected Jira SCRUM board (board 1), checked 2026-11-25. The workbook supplies the story rows and estimates; Jira is the current source for sprint state, assignments, and issue history. Figures preserve recorded issue transitions and do not rewrite sprint history.
+The [SigmaPay SCRUM board](https://aiu-team-jkoscu8b.atlassian.net/jira/software/projects/SCRUM/boards/1/backlog) (board 1) was reconciled on 2026-12-21. Jira provides sprint states, dates, story estimates, assignees and status history. The updated sprint workbook contains matching story rows, deadline outcomes and burndown charts.
 
-## Sprint summary
+## Final sprint status
 
-| Sprint | Jira state in snapshot | Planned points | Done points | Remaining points | Velocity | Estimation error |
-| --- | --- | ---: | ---: | ---: | ---: | --- |
-| Sprint 0 | Active; date window ended 2026-11-05 | 13 | 13 | 0 | Planned 13; actual 13 | 0.0% |
-| Sprint 1 | Future; proposal goal set; dates unset | 13 | 0 | 13 | Not finished | Not calculable |
+| Sprint | Jira status | Planned dates | All stories Done | Official Jira closure (UTC) | Planned SP | Actual velocity | Remaining SP |
+| --- | --- | --- | --- | --- | ---: | ---: | ---: |
+| Sprint 0 (ID 2) | Closed | 2026-10-22 to 2026-11-05 | 2026-10-28 | 2026-12-21 09:59:26 | 13 | 13 | 0 |
+| Sprint 1 (ID 1) | Closed | 2026-11-25 to 2026-12-09 | 2026-12-20 | 2026-12-21 09:59:30 | 13 | 13 | 0 |
+| **Total** | **Both closed** | | | | **26** | **26** | **0** |
 
-Sprint 0 is marked Active even though all 13 committed points are Done and the recorded end date passed. The team should verify acceptance and close the sprint in Jira without changing historic issue completion dates. Sprint 1 now follows the proposal next slice. Dates remain unset until the team confirms capacity and timing; its actual burndown will be recorded after start.
+The Jira board lists only these two sprints. Both closed with all three committed stories Done and zero carryover points. Jira retained the original planned dates and historical story completion timestamps. Sprint 0 met its deadline. Sprint 1 completed all its stories 11 calendar days after its planned end.
 
-The proposal's initial plan (US1, US3, and US5; 13 points) is complete in Jira Sprint 0. The future Jira Sprint 1 now contains the proposal's next slice (US6, US9, and US24; 13 points). US4 and US7 returned to the backlog. Sprint 1 remains Future with no dates until the team confirms its capacity and schedule.
+| Sprint | Planned points | Done by planned end | Done at closure | Estimation error at planned end | Final points variance | Days past planned end to story completion |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Sprint 0 | 13 | 13 | 13 | 0% | 0% | 0 |
+| Sprint 1 | 13 | 0 | 13 | 100% | 0% | 11 |
 
-Estimation error for the finished sprint is `abs(planned velocity - actual velocity) / planned velocity`: `abs(13 - 13) / 13 = 0.0%`. Jira's existing US1–US24 point fields match the proposal's Fibonacci estimate table. The proposal labels these planning estimates for Planning Poker review but contains no vote record. No M2 product story was created or changed, so SCRUM-47 remains a zero point Task. The repository's Docker, microservice, and front end work is reflected in the M2 implementation evidence; do not add points to it without Poker.
+The estimation error at the deadline is `abs(planned SP - completed SP at planned end) / planned SP`. Sprint 0 therefore has `abs(13 - 13) / 13 = 0%`; Sprint 1 has `abs(13 - 0) / 13 = 100%`. The final points variance uses completed points at closure, yielding 0% for each sprint. Average actual velocity across the two closed sprints is `(13 + 13) / 2 = 13 SP per sprint`.
 
-## Sprint 0 committed stories
+## Completed sprint stories
 
-| Jira | Story | Points | Owner | Status |
-| --- | --- | ---: | --- | --- |
-| [SCRUM-18](https://aiu-team-jkoscu8b.atlassian.net/browse/SCRUM-18) | Register an account | 5 | Ammar | Done |
-| [SCRUM-20](https://aiu-team-jkoscu8b.atlassian.net/browse/SCRUM-20) | Update profile | 3 | Ammar | Done |
-| [SCRUM-22](https://aiu-team-jkoscu8b.atlassian.net/browse/SCRUM-22) | Create category budgets | 5 | Mohammed Eslam | Done |
-
-## Sprint 1 assigned stories
-
-| Jira | Story | Points | Owner | Status |
-| --- | --- | ---: | --- | --- |
-| [SCRUM-23](https://aiu-team-jkoscu8b.atlassian.net/browse/SCRUM-23) | Record and categorize an expense | 5 | Mohammed Eslam | To Do |
-| [SCRUM-26](https://aiu-team-jkoscu8b.atlassian.net/browse/SCRUM-26) | Create and track financial goal | 5 | Omar | To Do |
-| [SCRUM-45](https://aiu-team-jkoscu8b.atlassian.net/browse/SCRUM-45) | Review service health | 3 | Mohammed Eslam | To Do |
-
-
-## Proposal ownership applied to Jira
-
-The user directed us to use the proposal's suggested owners. Jira story assignees now follow that map: US1–US4 account/auth and US18–US19 payments to Ammar; US5–US8 budgets/trends, US15–US16 reports, and US24 service health to Mohammed Eslam; US9–US12 goals/group savings to Omar; US13–US14 investments/advisory and US21 tutoring to Andrew; US17 card activity, US20 offers, and US22 notifications to Mohamed Ibrahim; US23 banker metrics to Ammar. SCRUM-47 is assigned to Ammar for project coordination.
-
-Jira's existing US1–US24 story point values match the proposal's Fibonacci estimate table. The proposal describes them as planning assumptions to review with Planning Poker, not as recorded voting results. No product story was created or changed for M2, so no new story estimate was added; SCRUM-47 is an unestimated Task. Keep the Poker outcome labeled provisional until the team records its vote.
-
-After the Jira sprint change and excluding duplicate SCRUM-28, the workbook shows 118 planned points in the backlog, with 110 remaining. SCRUM-19 (8 points) is Done but remains in the backlog, so completed points there are shown separately. Jira now also has SCRUM-47, a zero point PM2 tracking task in the backlog.
+| Sprint | Jira issue | Story | Story points | Owner | Status |
+| --- | --- | --- | ---: | --- | --- |
+| 0 | [SCRUM-18](https://aiu-team-jkoscu8b.atlassian.net/browse/SCRUM-18) | US1 Register an account | 5 | Ammar | Done |
+| 0 | [SCRUM-20](https://aiu-team-jkoscu8b.atlassian.net/browse/SCRUM-20) | US3 Update profile | 3 | Ammar | Done |
+| 0 | [SCRUM-22](https://aiu-team-jkoscu8b.atlassian.net/browse/SCRUM-22) | US5 Create category budgets | 5 | Mohammed Eslam | Done |
+| 1 | [SCRUM-23](https://aiu-team-jkoscu8b.atlassian.net/browse/SCRUM-23) | US6 Record and categorize an expense | 5 | Mohammed Eslam | Done |
+| 1 | [SCRUM-26](https://aiu-team-jkoscu8b.atlassian.net/browse/SCRUM-26) | US9 Create and track financial goal | 5 | Omar | Done |
+| 1 | [SCRUM-45](https://aiu-team-jkoscu8b.atlassian.net/browse/SCRUM-45) | US24 Review service health | 3 | Mohammed Eslam | Done |
 
 ## Burndown evidence
 
-Jira confirms Sprint 0 (ID 2) ran from 2026-10-22 to 2026-11-05 and all three committed stories are Done. Issue history shows SCRUM-18, SCRUM-20, and SCRUM-22 all changed to Done on 2026-10-28, so remaining work is 13 points until that date and 0 points afterward. The workbook's existing visual is explicitly illustrative and does not represent those Jira history values. Jira's sprint-data connector does not expose the native burndown chart or screenshot. Capture that native chart from Jira before submission; Sprint 1 (ID 1) is Future with no dates, so no actual Sprint 1 burndown exists yet.
+Sprint 0's committed stories moved to Done on 2026-10-28, according to the Jira change histories for SCRUM-18, SCRUM-20 and SCRUM-22. The actual remaining work was 13 points until October 27 and zero from October 28. The guideline reaches zero at the November 5 deadline.
 
-The derived plot below uses the Jira sprint dates and issue history. Its planned guideline is a straight line from the sprint's 13 points to zero; the actual line reflects the recorded completion date. It is a derived evidence chart, not a Jira screenshot.
+![Sprint 0 burndown derived from Jira](sprint0-burndown-jira-derived.svg)
 
-The SVG is attached to [SCRUM-47](https://aiu-team-jkoscu8b.atlassian.net/browse/SCRUM-47) and committed at `DOCS/PM2/sprint0-burndown-jira-derived.svg`. The Jira report page itself redirects to Atlassian sign in in the available browser session; the Jira connector does not expose chart screenshots.
+Sprint 1's Jira histories for SCRUM-23, SCRUM-26 and SCRUM-45 show their Done transitions on 2026-12-20. All 13 points remained at the December 9 deadline. The actual remaining work dropped to zero on December 20 and remained zero when Jira closed the sprint on December 21.
 
-![Sprint 0 Jira-derived burndown](sprint0-burndown-jira-derived.svg)
+![Sprint 1 burndown derived from Jira](sprint1-burndown-jira-derived.svg)
 
-## M2 addition candidates
+Both charts use a linear guideline through the planned end and the recorded issue-status transitions for actual work remaining. The charts are reconstructed from Jira history. Native Jira report screenshots are an outstanding course-evidence item tracked on [SCRUM-47](https://aiu-team-jkoscu8b.atlassian.net/browse/SCRUM-47).
 
-These are implementation gaps identified in the local code, not yet Jira stories or estimates:
+## Backlog and project totals
 
-| M2 work item | Repository evidence | Jira status / estimate |
-| --- | --- | --- |
-| Add executable TypeScript service tests and coverage to CI | 13 tests in `backend-server/test`; `.github/workflows/ci.yml` | Tracked in SCRUM-47; no point estimate set |
-| Enforce SonarQube quality gate | `.github/workflows/ci.yml`; `sonar-project.properties` | Conditional configuration is in place; live host/token still required |
-| Add Jenkins pipeline and document comparison | `Jenkinsfile`; `DOCS/PM2/DEVOPS.md` | Pipeline file is in place; Jenkins controller/run still required |
-| Complete diagrams and test interactions for proposed owner scenarios | `DOCS/PM2`; tests under `backend-server/test` | Five representative scenarios mapped to the proposed owners selected by the user; the proposal labels the mapping provisional |
-| Align dashboard UI with the software requirements and documented limits | `frontend-client/src` and landing page skill rules | Revised in repo; local production build succeeds |
+| Scope | Planned SP | Completed SP | Remaining SP |
+| --- | ---: | ---: | ---: |
+| Sprint 0 | 13 | 13 | 0 |
+| Sprint 1 | 13 | 13 | 0 |
+| Unassigned backlog | 118 | 44 | 74 |
+| **Total** | **144** | **70** | **74** |
 
-## Jira board
+The backlog totals exclude duplicate SCRUM-28. The six additional verified backlog stories changed to Done on 2026-12-21, totaling 36 points. SCRUM-25 (US8), SCRUM-30 (US12), SCRUM-31 (US13), SCRUM-36 (US15), SCRUM-37 (US16) and SCRUM-42 (US21) retain their original backlog assignments. SCRUM-19 accounts for the other eight completed backlog points. Epics SCRUM-11, SCRUM-13, SCRUM-17 and SCRUM-34 are Done. Backlog points stay separate from closed-sprint velocity.
 
-[SigmaPay SCRUM board backlog](https://aiu-team-jkoscu8b.atlassian.net/jira/software/projects/SCRUM/boards/1/backlog). The checked in workbook is an editable snapshot, not a live Jira export. Update the Jira board with any newly estimated stories and preserve the same sprint assignment, points, and status in the workbook.
+## Story ownership
 
-The connected Jira project now contains [SCRUM-47](https://aiu-team-jkoscu8b.atlassian.net/browse/SCRUM-47), an unestimated backlog task tracking M2 artifacts and outstanding team/service evidence. It is intentionally not assigned to Sprint 1. Jira keeps Sprint 0 Active despite its ended dates and Sprint 1 Future with proposal scope. Do not change Sprint 0 history. Sprint 1 dates remain unset pending team capacity and schedule agreement.
+The current Jira assignments are Ammar (US1–US4 and US18–US19), Mohammed Eslam (US5–US8, US15–US16 and US24), Omar (US9–US12), Andrew (US13–US14 and US21), and Mohamed Ibrahim (US17, US20 and US22–US23). Ammar coordinates SCRUM-47.
 
-PR [#9](https://github.com/Ammar-M-Eid/Sigma-Pay/pull/9) contains the M2 source and documentation. Its hosted validation run [45649665792](https://github.com/Ammar-M-Eid/Sigma-Pay/actions/runs/45649665792) passed on commit 78c7f86; SonarQube was skipped because its server variable is not configured.
+## CI/CD and project evidence
+
+[Final GitHub Actions validation](https://github.com/Ammar-M-Eid/Sigma-Pay/actions/runs/50772201466) passed with 76 tests, successful Docker Compose verification, the SonarCloud gate and GHCR publishing. [SonarCloud](https://sonarcloud.io/project/overview?id=Ammar-M-Eid_Sigma-Pay) reported 85.7% overall coverage, 91.6% new-code coverage, zero bugs and zero vulnerabilities. [GitHub Pages deployment](https://github.com/Ammar-M-Eid/Sigma-Pay/actions/runs/50773338415) also succeeded. The [test report](../reports/TEST_REPORT.md) contains the test-case mapping and coverage evidence.
+
+[SCRUM-47](https://aiu-team-jkoscu8b.atlassian.net/browse/SCRUM-47) remains In Progress for unresolved team and native burndown evidence. It is an unestimated project tracking task. Existing story-point estimates remain provisional pending the team's recorded Planning Poker confirmation.

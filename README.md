@@ -149,4 +149,15 @@ The M2 design-to-code mapping is documented in `DOCS/PM2/TRACEABILITY.md`.
 - GitHub Actions: `.github/workflows/ci.yml`
 - SonarQube: [SonarCloud dashboard](https://sonarcloud.io/project/overview?id=Ammar-M-Eid_Sigma-Pay), quality-gate summary and report artifact in CI; configure `SONAR_HOST_URL` and `SONAR_TOKEN`
 - Jenkins: `Jenkinsfile`; see `DOCS/PM2/DEVOPS.md` for the required tool setup and comparison
-- Sprint data and Jira evidence: `DOCS/PM2/PROJECT_MANAGEMENT.md` and the existing sprint workbook
+- [Final sprint status and Jira evidence](DOCS/PM2/PROJECT_MANAGEMENT.md)
+
+## Final sprint delivery
+
+Both recorded sprints are Closed in Jira as of 2026-12-21.
+
+| Sprint | Planned points | Completed points | Remaining points | Velocity |
+| --- | ---: | ---: | ---: | ---: |
+| Sprint 0 | 13 | 13 | 0 | 13 SP |
+| Sprint 1 | 13 | 13 | 0 | 13 SP |
+
+Sprint 0 completed on 2026-10-28. Sprint 1 completed on 2026-12-20, 11 calendar days after its planned deadline. The [final project management report](DOCS/PM2/PROJECT_MANAGEMENT.md) contains both burndown charts, estimation errors, Jira issue links and backlog totals.
