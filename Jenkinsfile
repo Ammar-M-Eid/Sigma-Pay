@@ -6,13 +6,12 @@ def command(String text) {
   }
 }
 
+def isMainBranch() {
+  return !env.CHANGE_ID && (env.BRANCH_NAME == 'main' || env.GIT_BRANCH in ['main', 'origin/main', 'refs/heads/main'])
+}
+
 pipeline {
   agent any
-  tools {
-    nodejs 'Node 22'
-    jdk 'Java 21'
-    maven 'Maven 3'
-  }
   options {
     timestamps()
     timeout(time: 45, unit: 'MINUTES')
@@ -21,6 +20,7 @@ pipeline {
   }
   parameters {
     string(name: 'REACT_APP_API_URL', defaultValue: 'http://localhost:3001', description: 'API URL embedded in the published frontend')
+    string(name: 'SONAR_HOST_URL', defaultValue: 'https://sonarcloud.io', description: 'SonarQube server URL')
   }
   environment {
     CI = 'true'
@@ -31,7 +31,21 @@ pipeline {
     stage('Checkout') {
       steps {
         deleteDir()
-        checkout scm
+        script {
+          def revision = checkout scm
+          env.GIT_BRANCH = revision.GIT_BRANCH
+          env.GIT_COMMIT = revision.GIT_COMMIT
+        }
+      }
+    }
+    stage('Check agent tools') {
+      steps {
+        script {
+          command('node --version')
+          command('java -version')
+          command('mvn --version')
+          command('docker compose version')
+        }
       }
     }
     stage('Backend build, tests and coverage') {
@@ -76,9 +90,9 @@ pipeline {
       }
     }
     stage('SonarQube quality gate') {
-      when { anyOf { branch 'main'; changeRequest() } }
+      when { expression { isMainBranch() || (env.CHANGE_ID && !env.CHANGE_FORK) } }
       steps {
-        withSonarQubeEnv('SigmaPay SonarQube') {
+        withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
           script {
             try {
               command('sonar-scanner -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=300')
@@ -95,7 +109,7 @@ pipeline {
       }
     }
     stage('Publish images to GHCR') {
-      when { branch 'main' }
+      when { expression { isMainBranch() } }
       steps {
         script {
           env.IMAGE_TAG = "sha-${env.GIT_COMMIT}"

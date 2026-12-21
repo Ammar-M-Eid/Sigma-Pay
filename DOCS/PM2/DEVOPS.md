@@ -6,14 +6,14 @@
 | --- | --- |
 | Hosted runners and workflow YAML live in `.github/workflows/ci.yml` | A controller and build agents must be operated by the team; `Jenkinsfile` lives in the repository |
 | GitHub provides repository event triggers and `GITHUB_TOKEN` for package publishing | Configure webhooks and credential `ghcr` with a GitHub account token that can publish packages |
-| SonarQube scan and quality gate are required on main and same-repository PRs | Configure Jenkins SonarQube installation and scanner; the scanner waits for and enforces the same quality gate |
+| SonarQube scan and quality gate are required on main and same-repository PRs | Configure Jenkins Sonar token and scanner; the scanner waits for and enforces the same quality gate |
 | Publishes backend and frontend images to GHCR on `main` | Publishes matching backend and frontend image tags to GHCR on the `main` branch |
 | Coverage, JUnit XML, and SonarQube metric reports appear in the run summary and artifacts | Coverage, JUnit XML, and SonarQube metric reports are archived by Jenkins |
 | Lower maintenance for this public GitHub project | More control over agents and environment, with operational maintenance cost |
 
 Both pipelines use Node 22 and Java 21. They run backend c8 and frontend Jest coverage, compile the application, start the Docker Compose stack, execute JUnit/Mockito tests through its API gateway, and verify the frontend JavaScript and CSS assets. The stack is stopped even if validation fails. They feed the same LCOV reports into SonarQube and wait for the gate before publishing identical full-SHA-tagged and latest images to GHCR on main. GitHub Pages deploys after the main push CI workflow succeeds.
 
-Jenkins requires a multibranch Pipeline job with the NodeJS plugin tool named `Node 22`, JDK tool `Java 21`, Maven tool `Maven 3`, Docker Compose v2, a SonarQube installation named `SigmaPay SonarQube`, the scanner on PATH, and username/password credential `ghcr`. The agent can use Windows or Linux and must have ports 3000 and 3001 available. The token must be able to run analysis and read the report. Use a full Git checkout for analysis.
+Jenkins supports a Pipeline from SCM or multibranch job. Install Node 22, Java 21, Maven 3, Docker Compose v2, and SonarScanner on the Windows or Linux build agent PATH. Create secret text credential `sonar-token` and username/password credential `ghcr`. Set the job parameter `SONAR_HOST_URL` to the project server (SonarCloud by default). The agent must have ports 3000 and 3001 available. The token must be able to run analysis and read the report. Use a full Git checkout for analysis.
 ## Test framework alignment
 
 The backend's primary unit tests remain TypeScript, using Node's built-in runner through `tsx` and repository spies against the TypeScript services. The separate `verification/java` module uses JUnit and Mockito for an HTTP test client and black-box contract checks against a running Node API. Run backend checks with `cd backend-server && npm test`; run the Java suite with `mvn --batch-mode --file verification/java/pom.xml test` while the API is listening on port 3001.
