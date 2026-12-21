@@ -133,9 +133,9 @@ mvn --batch-mode --file verification/java/pom.xml test
 ```
 
 The Java contract suite expects the API to be running at
-`http://127.0.0.1:3001` (override with `SIGMAPAY_API_URL`). GitHub Actions starts
-the built API, runs all three test suites, and uploads backend/frontend coverage
-and JUnit XML results as workflow artifacts. See the [test report](DOCS/reports/TEST_REPORT.md)
+`http://127.0.0.1:3001` (override with `SIGMAPAY_API_URL`). GitHub Actions and Jenkins start the Docker Compose stack, run JUnit through
+its API gateway, check the frontend assets, and archive coverage and JUnit results.
+The SonarQube quality gate must pass before GHCR publishing. See the [test report](DOCS/reports/TEST_REPORT.md)
 for case IDs, coverage, and limitations.
 
 The M2 design-to-code mapping is documented in `DOCS/PM2/TRACEABILITY.md`.
@@ -145,6 +145,6 @@ The M2 design-to-code mapping is documented in `DOCS/PM2/TRACEABILITY.md`.
 - Design diagrams and implementation traceability: `DOCS/PM2/`
 - Backend tests and coverage: `cd backend-server && npm test`
 - GitHub Actions: `.github/workflows/ci.yml`
-- SonarQube: configure the repository variable `SONAR_HOST_URL` and secret `SONAR_TOKEN`
+- SonarQube: [SonarCloud dashboard](https://sonarcloud.io/project/overview?id=Ammar-M-Eid_Sigma-Pay), quality-gate summary and report artifact in CI; configure `SONAR_HOST_URL` and `SONAR_TOKEN`
 - Jenkins: `Jenkinsfile`; see `DOCS/PM2/DEVOPS.md` for the required tool setup and comparison
 - Sprint data and Jira evidence: `DOCS/PM2/PROJECT_MANAGEMENT.md` and the existing sprint workbook

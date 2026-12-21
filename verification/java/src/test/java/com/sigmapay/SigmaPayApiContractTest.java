@@ -94,6 +94,29 @@ class SigmaPayApiContractTest {
   }
 
   @Test
+  void TC_GOAL_004_completes_the_diagram_goal_and_rejects_invalid_contributions() throws Exception {
+    String userId = "U-7-" + UUID.randomUUID();
+    ApiResponse created = api.post("/api/goals/create",
+        "{\"userId\":\"" + userId + "\",\"goalType\":\"Emergency fund\",\"targetAmount\":5000,\"deadline\":\"2099-12-31\",\"priorityLevel\":\"high\"}");
+    assertEquals(200, created.status());
+    String goalId = jsonString(created.body(), "goalId");
+    String contributionPath = "/api/goals/" + goalId + "/contributions";
+    assertEquals(200, api.post(contributionPath, contributionJson(userId, 4500)).status());
+    assertTrue(api.get("/api/goals/" + userId).body().contains("\"state\":\"Active\""));
+    assertEquals(400, api.post(contributionPath, contributionJson(userId, 0)).status());
+    assertEquals(400, api.post(contributionPath, contributionJson("another-user", 500)).status());
+    assertEquals(400, api.post("/api/goals/missing/contributions", contributionJson(userId, 500)).status());
+    assertTrue(api.get("/api/goals/" + goalId + "/progress?userId=" + userId).body().contains("\"percentageComplete\":90"));
+    assertEquals(200, api.post(contributionPath, contributionJson(userId, 500)).status());
+    assertTrue(api.get("/api/goals/" + userId).body().contains("\"state\":\"Completed\""));
+    assertTrue(api.get("/api/goals/" + goalId + "/progress?userId=" + userId).body().contains("\"percentageComplete\":100"));
+  }
+
+  private static String contributionJson(String userId, int amount) {
+    return "{\"userId\":\"" + userId + "\",\"amount\":" + amount + "}";
+  }
+
+  @Test
   void TC_GROUP_007_creates_a_group_and_reports_member_deposits() throws Exception {
     String memberId = "member-" + UUID.randomUUID();
     ApiResponse created = api.post("/api/groups/create",
@@ -143,6 +166,28 @@ class SigmaPayApiContractTest {
     assertTrue(cancellation.body().contains("\"success\":true"));
     ApiResponse repeated = api.delete("/api/payments/recurring/" + paymentId + "?userId=" + userId);
     assertEquals(404, repeated.status());
+    ApiResponse cancelled = api.get("/api/payments/" + userId);
+    assertTrue(cancelled.body().contains("\"state\":\"Cancelled\""));
+  }
+
+  @Test
+  void TC_PAY_006_processes_and_refunds_the_diagram_payment_only_once() throws Exception {
+    String userId = "U-7-" + UUID.randomUUID();
+    String payment = "{\"userId\":\"" + userId + "\",\"methodId\":\"method-1\",\"amount\":500,\"merchantId\":\"merchant-1\"}";
+    ApiResponse processed = api.post("/api/payments/process", payment);
+    assertEquals(200, processed.status());
+    assertTrue(processed.body().contains("\"success\":true"));
+    ApiResponse payments = api.get("/api/payments/" + userId);
+    assertTrue(payments.body().contains("\"state\":\"Completed\""));
+    String paymentId = jsonString(payments.body(), "paymentId");
+    String refund = "{\"userId\":\"" + userId + "\",\"transactionId\":\"" + paymentId + "\",\"amount\":500,\"reason\":\"duplicate order\"}";
+    assertTrue(api.post("/api/payments/refund", refund.replace("\"amount\":500", "\"amount\":499")).body().contains("\"success\":false"));
+    assertTrue(api.post("/api/payments/refund", refund.replace(userId, "another-user")).body().contains("\"success\":false"));
+    assertEquals(404, api.delete("/api/payments/recurring/" + paymentId + "?userId=" + userId).status());
+    assertTrue(api.get("/api/payments/" + userId).body().contains("\"state\":\"Completed\""));
+    assertTrue(api.post("/api/payments/refund", refund).body().contains("\"success\":true"));
+    assertTrue(api.get("/api/payments/" + userId).body().contains("\"state\":\"Refunded\""));
+    assertTrue(api.post("/api/payments/refund", refund).body().contains("\"success\":false"));
   }
 
   @Test

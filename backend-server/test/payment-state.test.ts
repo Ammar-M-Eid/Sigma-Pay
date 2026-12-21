@@ -16,7 +16,7 @@ function fixture() {
 function payment(id, state = 'Pending') {
   return {
     paymentId: id,
-    userId: 'user-1',
+    userId: 'U-7',
     amount: { amount: 500, currency: { code: 'EGP', symbol: 'E£', exchangeRate: 1 } },
     methodId: 'method-1',
     state,
@@ -26,16 +26,17 @@ function payment(id, state = 'Pending') {
 
 test('TC-PAY-001 processes a pending payment and refunds it once', () => {
   const { service, payments, calls } = fixture();
-  const current = payment('p-1');
+  // payment-object.puml: P-1, U-7, 500 EGP, Pending.
+  const current = payment('P-1');
   payments.set(current.paymentId, current);
 
   assert.equal(service.processPayment(current).success, true);
   assert.equal(current.state, 'Completed');
   assert.equal(service.processPayment(current).success, false);
-  assert.deepEqual(service.refundPayment('p-1'), { success: true, message: 'Refund processed' });
+  assert.deepEqual(service.refundPayment('P-1'), { success: true, message: 'Refund processed' });
   assert.equal(current.state, 'Refunded');
-  assert.equal(service.refundPayment('p-1').success, false);
-  assert.deepEqual(calls, [['save', 'p-1'], ['findById', 'p-1'], ['save', 'p-1'], ['findById', 'p-1']]);
+  assert.equal(service.refundPayment('P-1').success, false);
+  assert.deepEqual(calls, [['save', 'P-1'], ['findById', 'P-1'], ['save', 'P-1'], ['findById', 'P-1']]);
 });
 
 test('TC-PAY-002 schedules and cancels a recurring payment once', () => {

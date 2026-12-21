@@ -5,6 +5,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.time.Duration;
 
 record ApiResponse(int status, String body) {}
 
@@ -30,7 +31,8 @@ final class ApiTestClient {
   }
 
   private ApiResponse send(String method, String path, String json) throws IOException, InterruptedException {
-    HttpRequest.Builder request = HttpRequest.newBuilder(baseUri.resolve(path));
+    HttpRequest.Builder request = HttpRequest.newBuilder(baseUri.resolve(path))
+        .timeout(Duration.ofSeconds(10));
     if (json == null) {
       request.method(method, HttpRequest.BodyPublishers.noBody());
     } else {
