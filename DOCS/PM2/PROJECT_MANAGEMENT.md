@@ -1,6 +1,6 @@
 # PM2 project management evidence
 
-The [SigmaPay SCRUM board](https://aiu-team-jkoscu8b.atlassian.net/jira/software/projects/SCRUM/boards/1/backlog) (board 1) was reconciled on 2026-12-21. Jira provides sprint states, dates, story estimates, assignees and status history. The updated sprint workbook contains matching story rows, deadline outcomes and burndown charts.
+The [SigmaPay SCRUM board](https://aiu-team-jkoscu8b.atlassian.net/jira/software/projects/SCRUM/boards/1/backlog) (board 1) was reconciled on 2026-12-21. Jira provides sprint states, dates, story estimates, assignees and status history. The [updated Excel sprint workbook](SigmaPay_SprintPlan_and_Burndown_Updated.xlsx) contains matching story rows, deadline outcomes and burndown charts. A copy is attached to [SCRUM-47](https://aiu-team-jkoscu8b.atlassian.net/browse/SCRUM-47).
 
 ## Final sprint status
 
