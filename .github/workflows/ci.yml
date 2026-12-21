@@ -117,7 +117,8 @@ jobs:
       - name: Enforce quality gate
         if: >-
           env.SONAR_TOKEN != '' &&
-          (github.event_name != 'workflow_dispatch' || inputs.pull_request_number != '')
+          (github.event_name != 'workflow_dispatch' || inputs.pull_request_number != '' ||
+          github.ref == 'refs/heads/main')
         uses: SonarSource/sonarqube-quality-gate-action@7a5fffe8e523c40e0c740b6bc2712ab503e52efa # v1.2.1
         timeout-minutes: 5
       - name: Report failed SonarCloud quality gate conditions
