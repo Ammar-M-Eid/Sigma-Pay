@@ -16,13 +16,13 @@ The proposal is the scope baseline. It describes the running app as a mock proto
 | Payment object, sequence, communication and state diagrams | `payment-*.puml`; `PaymentsServiceBL` and `IPaymentRepository` | `backend-server/test/payment-state.test.ts` checks valid and invalid transitions plus repository calls |
 | Goal state diagram | `goal-state.puml`; `GoalService.contributeToGoal` | `goal-scenario.test.ts` verifies Active to Completed at the target amount |
 | CI coverage | `.github/workflows/ci.yml`; backend/frontend manifests; `verification/java/pom.xml` | Backend Node tests use `c8`; frontend tests use Jest; JUnit runs HTTP contracts against the Node API and Mockito tests the Java HTTP client |
-| GitHub Actions | `.github/workflows/ci.yml` | Builds and runs 41 backend tests, 11 frontend tests, and 11 JUnit tests; uploads coverage and JUnit results and builds Docker images |
+| GitHub Actions | `.github/workflows/ci.yml` | Builds and runs 45 backend tests, 12 frontend tests, 15 JUnit/Mockito cases and 4 CI verification tests; uploads coverage and JUnit results, validates container assets, and runs the Sonar quality gate |
 | SonarQube | `sonar-project.properties`, CI SonarQube job | Configure repository secret `SONAR_TOKEN` and variable `SONAR_HOST_URL`; quality gate runs after scan |
-| Jenkins | Root `Jenkinsfile` | Configure Jenkins NodeJS tool `Node 22`, SonarQube installation `SigmaPay SonarQube`, and scanner on PATH |
+| Jenkins | Root `Jenkinsfile` | Existing Jenkinsfile retained; current CI verification is GitHub Actions. |
 | Sprint plan and burndown | `A:\CS Study\7th Sem\Advanced\SigmaPay_SprintPlan_and_Burndown.xlsx` | Jira board: [SCRUM backlog](https://aiu-team-jkoscu8b.atlassian.net/jira/software/projects/SCRUM/boards/1/backlog) |
 | Jira burndown reconstruction | `DOCS/PM2/sprint0-burndown-jira-derived.svg`; attached to [SCRUM-47](https://aiu-team-jkoscu8b.atlassian.net/browse/SCRUM-47); Sprint 0 issue history for SCRUM-18, SCRUM-20, SCRUM-22 | Derived chart is based on Jira dates and issue transitions; it is not the native Jira screenshot |
 
-The current local backend run passed 41/41 tests with 80.42% statement/line, 87.14% branch, and 82.74% function coverage. Frontend coverage is 19.34% statements, 9.76% branches, 28.97% functions, and 20.98% lines; the API client itself is at 98.94% statements and 98.87% lines. JUnit passed 11 tests locally. These coverage figures are scoped to their respective test runners; the hosted Actions run is the source for pipeline status.
+The current local backend run passed 45/45 tests with 85.61% statement/line, 84.53% branch, and 95.72% function coverage. Frontend coverage is 21.06% statements, 10.19% branches, 31.42% functions, and 23.34% lines; the API client itself is at 98.94% statements and 98.87% lines. JUnit/Mockito passed 15 cases locally through the Compose API gateway. These coverage figures are scoped to their respective test runners; the hosted Actions run is the source for pipeline status.
 
 ## Language and test framework decision
 
@@ -31,7 +31,7 @@ The deployed backend is TypeScript/Node.js. Its `.test.ts` unit tests use Node's
 ## Remaining PM2 evidence
 
 - The proposal includes investment, advisory, cards, offers, tutoring, notification, and banker/operator scope that is not fully implemented in the current backend. Those proposed scenarios still need implementation or a clearly labeled design-only deliverable and team review before they can be claimed as verified.
-- Configure SonarQube secrets and verify the quality gate result in a live pipeline.
+- The [main CI run 50764714322](https://github.com/Ammar-M-Eid/Sigma-Pay/actions/runs/50764714322) passed the SonarCloud quality gate and GHCR publishing. See the current SonarCloud report in CI.
 - Jenkins still needs a configured controller, tools, credentials, and a successful run.
 - The M2 brief requires an object, sequence, and communication diagram for one service scenario per member. Five implemented backend scenarios are modeled here, but the proposal’s five member ownership allocation is still proposed, and some owner services have no backend implementation. The team must map/confirm one scenario per member before claiming this item complete.
 - The five representative scenarios and Jira story assignees follow the proposal's suggested assignments per the user's direction: account (Ammar), budget (Mohammed Eslam), group savings (Omar), investment options (Andrew), and notifications (Mohamed Ibrahim). US23 is assigned to Ammar and US24 to Mohammed Eslam per FR13 and FR14. The proposal still labels assignments provisional; do not claim broader team consensus unless the team confirms it.

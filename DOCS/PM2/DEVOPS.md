@@ -6,12 +6,14 @@
 | --- | --- |
 | Hosted runners and workflow YAML live in `.github/workflows/ci.yml` | A controller and build agents must be operated by the team; `Jenkinsfile` lives in the repository |
 | GitHub provides repository event triggers and `GITHUB_TOKEN` for package publishing | Configure webhooks and credential `ghcr` with a GitHub account token that can publish packages |
-| SonarQube scan and quality gate run when `SONAR_HOST_URL` repository variable and `SONAR_TOKEN` secret are set | Configure Jenkins SonarQube installation and scanner, then enforce the quality gate through the server webhook and `waitForQualityGate` |
+| SonarQube scan and quality gate are required on main and same-repository PRs | The existing Jenkinsfile supports a configured SonarQube server and scanner |
 | Publishes backend and frontend images to GHCR on `main` | Publishes matching backend and frontend image tags to GHCR on the `main` branch |
-| Build logs and artifacts are attached to workflow runs | Logs and archived coverage are stored by the Jenkins controller |
+| Coverage, JUnit XML, and SonarQube metric reports appear in the run summary and artifacts | Jenkins archives backend coverage |
 | Lower maintenance for this public GitHub project | More control over agents and environment, with operational maintenance cost |
 
-GitHub Actions uses Node 22, builds the TypeScript backend, runs backend tests with `c8`, frontend Jest tests, and a Java JUnit/Mockito HTTP contract suite, builds the React app and Docker images, and publishes backend/frontend images from `main`. The Java suite verifies the running Node API rather than a duplicate Java implementation. Jenkins currently runs backend tests and builds the frontend and Docker images; its pipeline does not yet include frontend Jest or the Java contract suite. When SonarQube is configured, both pipelines wait for the quality gate before publishing. GitHub Actions uses repository variable `SONAR_HOST_URL`; Jenkins uses build variable `SONAR_ENABLED=true`. If SonarQube is not configured, both skip the scan and allow publishing after validation. The Jenkins pipeline needs the NodeJS plugin tool named `Node 22`, a SonarQube server named `SigmaPay SonarQube`, the scanner on PATH, a SonarQube webhook for `waitForQualityGate`, and Jenkins username/password credential `ghcr` for an account that can push to GHCR.
+GitHub Actions uses Node 22 and Java 21, runs the backend c8, frontend Jest, and CI verification-tool coverage suites, compiles the application, starts the Docker Compose stack, executes JUnit/Mockito tests through its API gateway, and verifies the frontend JavaScript and CSS assets. The stack is stopped after validation. The scanner imports the three LCOV reports and must pass the quality gate before GHCR publishing. GitHub Pages deploys only the validated main revision.
+
+The existing Jenkinsfile is retained for the course's earlier Jenkins work. Current pipeline verification uses GitHub Actions.
 
 ## Test framework alignment
 
@@ -26,8 +28,7 @@ The backend's primary unit tests remain TypeScript, using Node's built-in runner
 4. Configure the project quality gate and ensure the token can read its result.
 5. Verify a pull request run fails when the quality gate fails.
 
-GitHub Actions runs SonarQube for pull requests and the `main` branch when `SONAR_HOST_URL` is configured, then requires `SONAR_TOKEN` and enforces the returned gate before publishing. Other branch pushes still run the build and test validation but skip SonarQube: SonarCloud accepts their analysis uploads, but the quality-gate lookup returns HTTP 403 for that branch context. Jenkins waits for its SonarQube webhook. The Jenkinsfile uses Windows `bat` steps and therefore needs a Windows agent; change its shell steps if the team uses Linux agents.
-
+GitHub Actions requires the token on main and same-repository pull requests. It defaults to SonarCloud if `SONAR_HOST_URL` is absent. Fork PRs and feature branch pushes run validation without receiving project secrets. A missing token, failed scan, failed quality gate, or failed quality report prevents publishing. The report is generated from the scanner task's analysis ID and contains every gate condition, overall and new-code coverage, reliability, security, maintainability, duplication, and issue counts. It appears in the Actions job summary and the `sonarqube-report` artifact, and in the Actions job log.
 ### SonarQube troubleshooting
 
 - `You are running CI analysis while Automatic Analysis is enabled`: disable Automatic Analysis in the SonarCloud project settings and rerun the workflow.
@@ -38,3 +39,5 @@ GitHub Actions runs SonarQube for pull requests and the `main` branch when `SONA
 Historical PR [#9](https://github.com/Ammar-M-Eid/Sigma-Pay/pull/9) passed its validation job in [run 45649665792](https://github.com/Ammar-M-Eid/Sigma-Pay/actions/runs/45649665792) for commit 78c7f86 on 2026-11-25; SonarQube was skipped for that run.
 
 The later main-branch push [run 46181754362](https://github.com/Ammar-M-Eid/Sigma-Pay/actions/runs/46181754362) completed validation, the SonarQube scan and quality gate, and image publishing. Its companion [GitHub Pages run 46181754322](https://github.com/Ammar-M-Eid/Sigma-Pay/actions/runs/46181754322) also completed deployment. A subsequent manual CI run [50671973570](https://github.com/Ammar-M-Eid/Sigma-Pay/actions/runs/50671973570) passed validation and the quality gate; publishing was skipped as expected for a manual dispatch.
+
+The [main CI run 50764714322](https://github.com/Ammar-M-Eid/Sigma-Pay/actions/runs/50764714322) completed validation, SonarQube quality gate, and GHCR publishing on 2026-12-21. The [SonarCloud project dashboard](https://sonarcloud.io/project/overview?id=Ammar-M-Eid_Sigma-Pay) displays the current analysis.

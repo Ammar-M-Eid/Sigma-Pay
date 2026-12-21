@@ -1,8 +1,8 @@
 # SigmaPay Test Report
 
-**Course:** CSE454 | **Project:** SigmaPay personal finance demo | **Evidence date:** 2026-12-20
+**Course:** CSE454 | **Project:** SigmaPay personal finance demo | **Evidence date:** 2026-12-21
 
-**Build under test:** `f0686a50ac247ca212ce1fb366a8eadddff68aa9` on `docs/ci-and-project-organization`
+**Build under test:** CI/CD testing update based on main commit `eed83a1`; locally verified on 2026-12-21. Historical pipeline evidence below is identified by its own commit.
 
 ## 1. Executive summary
 
@@ -13,11 +13,12 @@ All tests listed below passed in local validation.
 
 | Test layer | Result | Coverage |
 | --- | ---: | --- |
-| Backend Node.js/TypeScript | 41 passed | 80.42% statements/lines, 87.14% branches, 82.74% functions |
-| Frontend Jest/React | 11 passed in 3 suites | 19.34% statements, 9.76% branches, 28.97% functions, 20.98% lines |
-| JUnit API contract tests | 10 passed | HTTP integration coverage; not included in c8/Jest percentages |
-| JUnit/Mockito client test | 1 passed | Java request construction; not included in c8/Jest percentages |
-| **Total** | **63 passed, 0 failed** | Backend and frontend coverage reported separately |
+| Backend Node.js/TypeScript | 45 passed | 85.61% statements/lines, 84.53% branches, 95.72% functions |
+| Frontend Jest/React | 12 passed in 4 suites | 21.06% statements, 10.19% branches, 31.42% functions, 23.34% lines |
+| JUnit API contract tests | 12 passed | HTTP integration coverage; not included in c8/Jest percentages |
+| JUnit/Mockito client test | 3 passed | Java request construction; not included in c8/Jest percentages |
+| CI verification tools | 4 passed | 98.01% lines, 80.48% branches |
+| **Total** | **76 passed, 0 failed** | Backend and frontend coverage reported separately |
 
 The frontend-wide percentage is modest because the app contains many untested
 screens. The API client itself is at 98.94% statements, 75.86% branches, 100%
@@ -86,25 +87,29 @@ present in the linked test source.
 | TC-REPORT-006 | Generate long report content. | Content wraps across valid pages with a consistent page tree. | Multi-page structure assertions passed. **PASS** |
 | TC-REPORT-007 | Download a PDF and submit an invalid date range. | Valid export is served; invalid range returns client error. | Download and rejection assertions passed. **PASS** |
 | TC-REPORT-008 | Compare spending across two valid periods. | Response contains the two period comparison. | Comparison assertions passed. **PASS** |
+| TC-CONTROLLER-001 | Call the domain controller operations with scenario fixtures. | Success and error paths follow the service contracts. | Controller assertions passed. **PASS** |
+| TC-SERVER-001 | Request health. | Server identifies demo and memory storage. | Health payload matched. **PASS** |
+| TC-SERVER-002 | Call an unknown route. | HTTP 404. | Status matched. **PASS** |
+| TC-SERVER-003 | Send a disallowed CORS origin. | Request is rejected. | Error response matched. **PASS** |
 
 ### Backend test source
 
-- [Account repository cases](https://github.com/Ammar-M-Eid/Sigma-Pay/blob/f0686a50ac247ca212ce1fb366a8eadddff68aa9/backend-server/test/account-scenario.test.ts)
-- [Account and authentication controller cases](https://github.com/Ammar-M-Eid/Sigma-Pay/blob/f0686a50ac247ca212ce1fb366a8eadddff68aa9/backend-server/test/account-controller-scenario.test.ts)
-- [Billing, reporting, and login-activity cases](https://github.com/Ammar-M-Eid/Sigma-Pay/blob/f0686a50ac247ca212ce1fb366a8eadddff68aa9/backend-server/test/billing-report-scenarios.test.ts)
-- [Budget cases](https://github.com/Ammar-M-Eid/Sigma-Pay/blob/f0686a50ac247ca212ce1fb366a8eadddff68aa9/backend-server/test/budget-scenario.test.ts) and [budget/goal edge cases](https://github.com/Ammar-M-Eid/Sigma-Pay/blob/f0686a50ac247ca212ce1fb366a8eadddff68aa9/backend-server/test/service-edge-cases.test.ts)
-- [Goal cases](https://github.com/Ammar-M-Eid/Sigma-Pay/blob/f0686a50ac247ca212ce1fb366a8eadddff68aa9/backend-server/test/goal-scenario.test.ts)
-- [Group savings cases](https://github.com/Ammar-M-Eid/Sigma-Pay/blob/f0686a50ac247ca212ce1fb366a8eadddff68aa9/backend-server/test/group-savings.test.ts)
-- [Payment transitions](https://github.com/Ammar-M-Eid/Sigma-Pay/blob/f0686a50ac247ca212ce1fb366a8eadddff68aa9/backend-server/test/payment-state.test.ts)
-- [PDF exports, group targets, budget trends, and report comparisons](https://github.com/Ammar-M-Eid/Sigma-Pay/blob/f0686a50ac247ca212ce1fb366a8eadddff68aa9/backend-server/test/pdf-report-export.test.ts)
-- [Notifications](https://github.com/Ammar-M-Eid/Sigma-Pay/blob/f0686a50ac247ca212ce1fb366a8eadddff68aa9/backend-server/test/notification-scenario.test.ts)
-- [Investment and learning features](https://github.com/Ammar-M-Eid/Sigma-Pay/blob/f0686a50ac247ca212ce1fb366a8eadddff68aa9/backend-server/test/feature-hub-scenario.test.ts)
+- [Account repository cases](../../backend-server/test/account-scenario.test.ts)
+- [Account and authentication controller cases](../../backend-server/test/account-controller-scenario.test.ts)
+- [Billing, reporting, and login-activity cases](../../backend-server/test/billing-report-scenarios.test.ts)
+- [Budget cases](../../backend-server/test/budget-scenario.test.ts) and [budget/goal edge cases](../../backend-server/test/service-edge-cases.test.ts)
+- [Goal cases](../../backend-server/test/goal-scenario.test.ts)
+- [Group savings cases](../../backend-server/test/group-savings.test.ts)
+- [Payment transitions](../../backend-server/test/payment-state.test.ts)
+- [PDF exports, group targets, budget trends, and report comparisons](../../backend-server/test/pdf-report-export.test.ts)
+- [Notifications](../../backend-server/test/notification-scenario.test.ts)
+- [Investment and learning features](../../backend-server/test/feature-hub-scenario.test.ts)
+- [Server smoke tests](../../backend-server/test/server-smoke.test.ts)
 
 ## 4. JUnit and Mockito test cases
 
 The Java module is a verification client for the running TypeScript service.
-JUnit tests use unique demo records and real HTTP requests; the single Mockito
-test checks the Java client's request construction and response handling.
+JUnit tests use unique demo records and real HTTP requests. Mockito verifies the Java client's POST, GET, and DELETE request construction and response handling.
 
 | ID | Input / requirement | Expected result | Actual result / status |
 | --- | --- | --- | --- |
@@ -119,12 +124,17 @@ test checks the Java client's request construction and response handling.
 | TC_NOTIFY_002 | Store an alert and email preference for a unique user. | Alert and preference are returned for that user. | Notification and preference assertions passed. **PASS** |
 | TC_FEATURE_001 | Query offers and learning resources. | Offers explicitly report unavailable; learning resources return demo content. | API payload assertions passed. **PASS** |
 | TC_API_CLIENT_001 | Use Mockito `HttpClient` mock for a JSON POST. | Client sends correct URI, method, content type, and parses response. | Request capture and response assertions passed. **PASS** |
+| TC_GOAL_004 | Use the 5000 target and 4500 current amount from the goal object diagram, then send invalid and final 500 contributions. | Invalid requests preserve 90% progress; valid contribution completes the goal at 100%. | State, progress, ownership and amount assertions passed. **PASS** |
+| TC_PAY_006 | Use the 500 payment amount from the payment object diagram, then process, attempt invalid refunds and cancellation, refund and repeat. | Completed payment rejects invalid actions and transitions to Refunded once. | State and guard assertions passed. **PASS** |
+| TC_API_CLIENT_002 | Mock GET and DELETE for the P-1 / U-7 fixture with HTTP 404. | Each sends one bodyless request and preserves the error status and payload. | Both Mockito cases passed. **PASS** |
+
+- Diagram fixtures: [goal object and state](../PM2/goal-object.puml), [goal lifecycle](../PM2/goal-state.puml), [payment object](../PM2/payment-object.puml), [payment lifecycle](../PM2/payment-state.puml).
 
 ### JUnit test source
 
-- [Live API contract tests](https://github.com/Ammar-M-Eid/Sigma-Pay/blob/f0686a50ac247ca212ce1fb366a8eadddff68aa9/verification/java/src/test/java/com/sigmapay/SigmaPayApiContractTest.java)
-- [JUnit/Mockito HTTP client test](https://github.com/Ammar-M-Eid/Sigma-Pay/blob/f0686a50ac247ca212ce1fb366a8eadddff68aa9/verification/java/src/test/java/com/sigmapay/ApiTestClientTest.java)
-- [Maven test configuration](https://github.com/Ammar-M-Eid/Sigma-Pay/blob/f0686a50ac247ca212ce1fb366a8eadddff68aa9/verification/java/pom.xml)
+- [Live API contract tests](../../verification/java/src/test/java/com/sigmapay/SigmaPayApiContractTest.java)
+- [JUnit/Mockito HTTP client test](../../verification/java/src/test/java/com/sigmapay/ApiTestClientTest.java)
+- [Maven test configuration](../../verification/java/pom.xml)
 
 ## 5. Frontend test cases
 
@@ -141,14 +151,27 @@ test checks the Java client's request construction and response handling.
 | TC-FRONT-009 | Receive structured HTTP error, unreadable response, or network error. | Client returns explicit failure responses and messages. | All four failure paths asserted. **PASS** |
 | TC-FRONT-010 | Submit a weak password and inspect form control. | Weak password is rejected and submit behavior is explicit. | Auth-page assertions passed. **PASS** |
 | TC-FRONT-011 | Open mobile navigation and follow a link. | Menu opens and closes after navigation. | Header interaction assertions passed. **PASS** |
+| TC-FRONT-012 | Render line, bar and pie charts. | All chart titles render. | Chart assertions passed. **PASS** |
 
 ### Frontend test source
 
-- [API client tests](https://github.com/Ammar-M-Eid/Sigma-Pay/blob/f0686a50ac247ca212ce1fb366a8eadddff68aa9/frontend-client/src/api/apiClient.test.ts)
-- [Authentication page tests](https://github.com/Ammar-M-Eid/Sigma-Pay/blob/f0686a50ac247ca212ce1fb366a8eadddff68aa9/frontend-client/src/pages/AuthPage.test.tsx)
-- [Header/navigation tests](https://github.com/Ammar-M-Eid/Sigma-Pay/blob/f0686a50ac247ca212ce1fb366a8eadddff68aa9/frontend-client/src/components/Header.test.tsx)
+- [API client tests](../../frontend-client/src/api/apiClient.test.ts)
+- [Authentication page tests](../../frontend-client/src/pages/AuthPage.test.tsx)
+- [Header/navigation tests](../../frontend-client/src/components/Header.test.tsx)
+- [Chart tests](../../frontend-client/src/components/Charts.test.tsx)
 
-## 6. Reproduction and pipeline
+## 6. CI verification tests
+
+| ID | Input | Expected result | Actual result / status |
+| --- | --- | --- | --- |
+| TC-CI-001 | Mock frontend index and JavaScript/CSS responses. | Both bundle requests return the expected MIME type and HTTP 200. | Both assets passed. **PASS** |
+| TC-CI-002 | Mock frontend index with a missing JavaScript bundle. | The smoke check fails. | HTTP 404 triggered failure. **PASS** |
+| TC-CI-003 | Mock Sonar task, failing coverage gate and metric response. | Report uses the exact analysis ID, displays values and thresholds, and writes matching summary and artifact. | All assertions passed. **PASS** |
+| TC-CI-004 | Run report without Sonar credentials. | Report fails explicitly. | Missing token error matched. **PASS** |
+
+Test code: [verification/tools.test.cjs](../../verification/tools.test.cjs).
+
+## 7. Reproduction and pipeline
 
 | Hosted evidence | Result |
 | --- | --- |
@@ -174,27 +197,25 @@ npm run test:ci
 npm run build
 ```
 
-After the backend has been built, start the API in a separate terminal from
-the repository root:
+Start the Compose stack from the repository root to test the deployed API gateway:
 
 ```sh
-node backend-server/dist/server.js
+docker compose -p sigmapay-ci up --build --wait --wait-timeout 180
 ```
 
-In another terminal, with the API running, execute the JUnit checks:
+With the stack running, execute the JUnit and frontend smoke checks:
 
 ```sh
 mvn --batch-mode --file verification/java/pom.xml test
+node verification/smoke-frontend.cjs
+docker compose -p sigmapay-ci down --remove-orphans
 ```
 
-GitHub Actions performs the same backend/frontend checks, starts the built API,
-runs JUnit contract tests, builds the Docker Compose images, and uploads backend
-coverage, frontend coverage, and JUnit XML results as artifacts. The hosted
-workflow run and screenshot are included in the submitted PDF. The run emitted a
+GitHub Actions runs the backend/frontend and verification-tool tests, builds and starts the Compose stack, executes JUnit through the API gateway, and verifies the frontend bundles. It produces coverage, JUnit XML, and SonarQube reports. The historical hosted workflow run and screenshot document the earlier submission. The run emitted a
 non-blocking notice that the pinned GitHub Actions currently target Node.js 20,
 which GitHub is transitioning to Node.js 24.
 
-## 7. Scope and limitations
+## 8. Scope and limitations
 
 - Backend unit tests use in-memory repositories. JUnit checks the real local API
   contract but do not validate production persistence, cross-container data

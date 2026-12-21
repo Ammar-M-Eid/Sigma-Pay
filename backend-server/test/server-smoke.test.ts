@@ -22,7 +22,7 @@ after(async () => {
   });
 });
 
-test('health route reports the running demo service', async () => {
+test('TC-SERVER-001 health route reports the running demo service', async () => {
   const response = await fetch(`${baseUrl}/health`);
   const payload = await response.json() as { status: string; mode: string; database: string };
 
@@ -32,7 +32,7 @@ test('health route reports the running demo service', async () => {
   assert.equal(payload.database, 'memory');
 });
 
-test('unknown routes return a not-found response', async () => {
+test('TC-SERVER-002 unknown routes return a not-found response', async () => {
   const response = await fetch(`${baseUrl}/not-a-route`);
   const payload = await response.json() as { success: boolean; message: string };
 
@@ -41,7 +41,7 @@ test('unknown routes return a not-found response', async () => {
   assert.equal(payload.message, 'Route not found');
 });
 
-test('disallowed origins are rejected by the error handler', async () => {
+test('TC-SERVER-003 disallowed origins are rejected by the error handler', async () => {
   const response = await fetch(`${baseUrl}/health`, {
     headers: { Origin: 'https://untrusted.example' },
   });

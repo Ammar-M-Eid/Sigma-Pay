@@ -4,3 +4,6 @@
 .agents/
 backend-server/coverage/
 verification/java/target/
+verification/coverage/
+/.scannerwork/
+/sonar-report.md

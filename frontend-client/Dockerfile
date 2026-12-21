@@ -11,6 +11,8 @@ COPY public ./public
 COPY src ./src
 ARG REACT_APP_API_URL=http://localhost:3001
 ENV REACT_APP_API_URL=$REACT_APP_API_URL
+# The Docker image is served at the Nginx root, independently of GitHub Pages.
+ENV PUBLIC_URL=/
 RUN npm run build
 
 FROM nginx:1.27-alpine AS runtime

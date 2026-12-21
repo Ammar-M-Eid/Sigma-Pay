@@ -40,6 +40,7 @@ jobs:
         with:
           name: backend-coverage
           path: backend-server/coverage/lcov.info
+          if-no-files-found: error
       - name: Build frontend
         working-directory: frontend-client
         run: npm ci --ignore-scripts && npm run test:ci && npm run build
@@ -48,26 +49,21 @@ jobs:
         with:
           name: frontend-coverage
           path: frontend-client/coverage
-      - name: Start backend for Java API tests
-        run: |
-          node backend-server/dist/server.js > "$RUNNER_TEMP/sigmapay-api.log" 2>&1 &
-          echo "$!" > "$RUNNER_TEMP/sigmapay-api.pid"
-          for attempt in {1..30}; do
-            if curl --fail --silent http://127.0.0.1:3001/health >/dev/null; then
-              exit 0
-            fi
-            sleep 1
-          done
-          cat "$RUNNER_TEMP/sigmapay-api.log"
-          exit 1
-      - name: Run JUnit API contract tests
+          if-no-files-found: error
+      - name: Test CI verification tools with coverage
+        run: node backend-server/node_modules/c8/bin/c8.js --all --include 'verification/*.cjs' --exclude 'verification/*.test.cjs' --report-dir verification/coverage --reporter=text --reporter=lcov node --test verification/tools.test.cjs
+      - name: Upload verification coverage
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: verification-coverage
+          path: verification/coverage/lcov.info
+          if-no-files-found: error
+      - name: Build and start container stack
+        run: docker compose -p sigmapay-ci up --build --wait --wait-timeout 180
+      - name: Run JUnit API contract tests through the gateway
         run: mvn --batch-mode --file verification/java/pom.xml test
-      - name: Stop backend after API tests
-        if: always()
-        run: |
-          if [ -f "$RUNNER_TEMP/sigmapay-api.pid" ]; then
-            kill "$(cat "$RUNNER_TEMP/sigmapay-api.pid")" 2>/dev/null || true
-          fi
+      - name: Check frontend container
+        run: node verification/smoke-frontend.cjs
       - name: Upload JUnit results
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -75,67 +71,81 @@ jobs:
           name: junit-api-contract-results
           path: verification/java/target/surefire-reports
           if-no-files-found: warn
-      - name: Build container images
-        run: docker compose build
+      - name: Print container logs on failure
+        if: failure()
+        run: docker compose -p sigmapay-ci logs --no-color
+      - name: Stop test containers
+        if: always()
+        run: docker compose -p sigmapay-ci down --remove-orphans
 
   sonarqube:
     if: >-
-      github.ref == 'refs/heads/main' || github.event_name == 'pull_request' ||
-      github.event_name == 'workflow_dispatch'
+      github.ref == 'refs/heads/main' ||
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository) ||
+      (github.event_name == 'workflow_dispatch' && inputs.pull_request_number != '')
     needs: validate
     runs-on: ubuntu-latest
     env:
       SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL || 'https://sonarcloud.io' }}
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
     steps:
+      - name: Require Sonar credentials
+        run: |
+          if [ -z "$SONAR_TOKEN" ]; then
+            echo "::error::SONAR_TOKEN is required for the quality gate."
+            exit 1
+          fi
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        if: env.SONAR_TOKEN != ''
         with:
           fetch-depth: 0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        if: env.SONAR_TOKEN != ''
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: |
             backend-server/package-lock.json
             frontend-client/package-lock.json
-      - name: Generate coverage
-        if: env.SONAR_TOKEN != ''
-        working-directory: backend-server
-        run: npm ci --ignore-scripts && npm test
-      - name: Generate frontend coverage
-        if: env.SONAR_TOKEN != ''
-        working-directory: frontend-client
-        run: npm ci --ignore-scripts && npm run test:ci
+      - name: Install TypeScript analysis dependencies
+        run: |
+          npm ci --ignore-scripts --prefix backend-server
+          npm ci --ignore-scripts --prefix frontend-client
+      - name: Download backend coverage
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: backend-coverage
+          path: backend-server/coverage
+      - name: Download frontend coverage
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: frontend-coverage
+          path: frontend-client/coverage
+      - name: Download verification coverage
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: verification-coverage
+          path: verification/coverage
       - name: SonarQube scan
-        if: env.SONAR_TOKEN != ''
+        id: scan
         uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
         with:
           args: >-
-            ${{ inputs.pull_request_number != '' && format('-Dsonar.pullrequest.key={0} -Dsonar.pullrequest.branch={1} -Dsonar.pullrequest.base=main', inputs.pull_request_number, github.ref_name) || '' }}
+            ${{ github.event_name == 'workflow_dispatch' && inputs.pull_request_number != '' && format('-Dsonar.pullrequest.key={0} -Dsonar.pullrequest.branch={1} -Dsonar.pullrequest.base=main', inputs.pull_request_number, github.ref_name) || '' }}
       - name: Enforce quality gate
-        if: >-
-          env.SONAR_TOKEN != '' &&
-          (github.event_name != 'workflow_dispatch' || inputs.pull_request_number != '' ||
-          github.ref == 'refs/heads/main')
         uses: SonarSource/sonarqube-quality-gate-action@7a5fffe8e523c40e0c740b6bc2712ab503e52efa # v1.2.1
-        timeout-minutes: 5
-      - name: Report failed SonarCloud quality gate conditions
-        if: failure() && env.SONAR_TOKEN != ''
-        run: |
-          curl --fail --silent --show-error --user "$SONAR_TOKEN:" \
-            "$SONAR_HOST_URL/api/qualitygates/project_status?projectKey=Ammar-M-Eid_Sigma-Pay&branch=main" \
-            | jq -r '"Quality Gate: \(.projectStatus.status)", (.projectStatus.conditions[] | select(.status == "ERROR") | "Failed: \(.metricKey) actual=\(.actualValue) comparator=\(.comparator) threshold=\(.errorThreshold)")'
-          curl --fail --silent --show-error --user "$SONAR_TOKEN:" \
-            "$SONAR_HOST_URL/api/measures/component?component=Ammar-M-Eid_Sigma-Pay&branch=main&metricKeys=new_coverage,new_lines_to_cover,new_uncovered_lines,new_duplicated_lines,new_duplicated_lines_density" \
-            | jq -r '.component.measures[] | "\(.metric)=\(.value // .period.value // .periods[0].value // "n/a")"'
-          curl --fail --silent --show-error --user "$SONAR_TOKEN:" \
-            "$SONAR_HOST_URL/api/measures/component_tree?component=Ammar-M-Eid_Sigma-Pay&branch=main&ps=500&metricKeys=new_coverage,new_lines_to_cover,new_uncovered_lines,new_duplicated_lines,new_duplicated_lines_density" \
-            | jq -r '.components[] | select(.qualifier == "FIL") | [.path, ([.measures[]? | select(.metric == "new_coverage") | (.value // .period.value // .periods[0].value)] | first // "n/a"), ([.measures[]? | select(.metric == "new_uncovered_lines") | (.value // .period.value // .periods[0].value)] | first // "0"), ([.measures[]? | select(.metric == "new_duplicated_lines") | (.value // .period.value // .periods[0].value)] | first // "0")] | select(.[2] != "0" or .[3] != "0") | @tsv'
-      - name: Explain skipped SonarCloud scan
-        if: env.SONAR_TOKEN == ''
-        run: echo "::notice title=SonarCloud scan skipped::Add the repository secret SONAR_TOKEN to enable SonarCloud analysis."
+        timeout-minutes: 6
+      - name: Display SonarQube quality and coverage details
+        if: always() && steps.scan.outcome == 'success'
+        env:
+          SONAR_PULL_REQUEST: ${{ github.event.pull_request.number || inputs.pull_request_number }}
+        run: node verification/sonar-report.cjs
+      - name: Upload SonarQube report
+        if: always() && steps.scan.outcome == 'success'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: sonarqube-report
+          path: sonar-report.md
+          if-no-files-found: warn
 
   publish:
     if: >-
@@ -167,6 +177,8 @@ jobs:
       - uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6.18.0
         with:
           context: ./frontend-client
+          build-args: |
+            REACT_APP_API_URL=${{ vars.REACT_APP_API_URL || 'http://localhost:3001' }}
           push: true
           tags: |
             ${{ steps.image.outputs.namespace }}/sigmapay-frontend:latest
