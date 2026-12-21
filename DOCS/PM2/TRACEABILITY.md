@@ -16,9 +16,9 @@ The proposal is the scope baseline. It describes the running app as a mock proto
 | Payment object, sequence, communication and state diagrams | `payment-*.puml`; `PaymentsServiceBL` and `IPaymentRepository` | `backend-server/test/payment-state.test.ts` checks valid and invalid transitions plus repository calls |
 | Goal state diagram | `goal-state.puml`; `GoalService.contributeToGoal` | `goal-scenario.test.ts` verifies Active to Completed at the target amount |
 | CI coverage | `.github/workflows/ci.yml`; backend/frontend manifests; `verification/java/pom.xml` | Backend Node tests use `c8`; frontend tests use Jest; JUnit runs HTTP contracts against the Node API and Mockito tests the Java HTTP client |
-| GitHub Actions | `.github/workflows/ci.yml` | Builds and runs 45 backend tests, 12 frontend tests, and 15 JUnit/Mockito cases; uploads coverage and JUnit results, validates container assets, and runs the Sonar quality gate |
+| GitHub Actions | `.github/workflows/ci.yml` | Builds and runs 45 backend tests, 12 frontend tests, 15 JUnit/Mockito cases and 4 CI verification tests; uploads coverage and JUnit results, validates container assets, and runs the Sonar quality gate |
 | SonarQube | `sonar-project.properties`, CI SonarQube job | Configure repository secret `SONAR_TOKEN` and variable `SONAR_HOST_URL`; quality gate runs after scan |
-| Jenkins | Root `Jenkinsfile` | Configure the tools and credentials listed in [DevOps](DEVOPS.md); both pipelines run the same tests and quality gate |
+| Jenkins | Root `Jenkinsfile` | Existing Jenkinsfile retained; current CI verification is GitHub Actions. |
 | Sprint plan and burndown | `A:\CS Study\7th Sem\Advanced\SigmaPay_SprintPlan_and_Burndown.xlsx` | Jira board: [SCRUM backlog](https://aiu-team-jkoscu8b.atlassian.net/jira/software/projects/SCRUM/boards/1/backlog) |
 | Jira burndown reconstruction | `DOCS/PM2/sprint0-burndown-jira-derived.svg`; attached to [SCRUM-47](https://aiu-team-jkoscu8b.atlassian.net/browse/SCRUM-47); Sprint 0 issue history for SCRUM-18, SCRUM-20, SCRUM-22 | Derived chart is based on Jira dates and issue transitions; it is not the native Jira screenshot |
 

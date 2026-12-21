@@ -50,6 +50,14 @@ jobs:
           name: frontend-coverage
           path: frontend-client/coverage
           if-no-files-found: error
+      - name: Test CI verification tools with coverage
+        run: node backend-server/node_modules/c8/bin/c8.js --all --include 'verification/*.cjs' --exclude 'verification/*.test.cjs' --report-dir verification/coverage --reporter=text --reporter=lcov node --test verification/tools.test.cjs
+      - name: Upload verification coverage
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: verification-coverage
+          path: verification/coverage/lcov.info
+          if-no-files-found: error
       - name: Build and start container stack
         run: docker compose -p sigmapay-ci up --build --wait --wait-timeout 180
       - name: Run JUnit API contract tests through the gateway
@@ -112,6 +120,11 @@ jobs:
         with:
           name: frontend-coverage
           path: frontend-client/coverage
+      - name: Download verification coverage
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: verification-coverage
+          path: verification/coverage
       - name: SonarQube scan
         id: scan
         uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1

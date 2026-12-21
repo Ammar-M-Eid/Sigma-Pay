@@ -17,7 +17,8 @@ All tests listed below passed in local validation.
 | Frontend Jest/React | 12 passed in 4 suites | 21.06% statements, 10.19% branches, 31.42% functions, 23.34% lines |
 | JUnit API contract tests | 12 passed | HTTP integration coverage; not included in c8/Jest percentages |
 | JUnit/Mockito client test | 3 passed | Java request construction; not included in c8/Jest percentages |
-| **Total** | **72 passed, 0 failed** | Backend and frontend coverage reported separately |
+| CI verification tools | 4 passed | 98.01% lines, 80.48% branches |
+| **Total** | **76 passed, 0 failed** | Backend and frontend coverage reported separately |
 
 The frontend-wide percentage is modest because the app contains many untested
 screens. The API client itself is at 98.94% statements, 75.86% branches, 100%
@@ -159,7 +160,18 @@ JUnit tests use unique demo records and real HTTP requests. Mockito verifies the
 - [Header/navigation tests](../../frontend-client/src/components/Header.test.tsx)
 - [Chart tests](../../frontend-client/src/components/Charts.test.tsx)
 
-## 6. Reproduction and pipeline
+## 6. CI verification tests
+
+| ID | Input | Expected result | Actual result / status |
+| --- | --- | --- | --- |
+| TC-CI-001 | Mock frontend index and JavaScript/CSS responses. | Both bundle requests return the expected MIME type and HTTP 200. | Both assets passed. **PASS** |
+| TC-CI-002 | Mock frontend index with a missing JavaScript bundle. | The smoke check fails. | HTTP 404 triggered failure. **PASS** |
+| TC-CI-003 | Mock Sonar task, failing coverage gate and metric response. | Report uses the exact analysis ID, displays values and thresholds, and writes matching summary and artifact. | All assertions passed. **PASS** |
+| TC-CI-004 | Run report without Sonar credentials. | Report fails explicitly. | Missing token error matched. **PASS** |
+
+Test code: [verification/tools.test.cjs](../../verification/tools.test.cjs).
+
+## 7. Reproduction and pipeline
 
 | Hosted evidence | Result |
 | --- | --- |
@@ -199,11 +211,11 @@ node verification/smoke-frontend.cjs
 docker compose -p sigmapay-ci down --remove-orphans
 ```
 
-GitHub Actions and Jenkins run the backend/frontend checks, build and start the Compose stack, execute JUnit through the API gateway, and verify the frontend bundles. Both produce coverage, JUnit XML, and SonarQube reports. The historical hosted workflow run and screenshot document the earlier submission. The run emitted a
+GitHub Actions runs the backend/frontend and verification-tool tests, builds and starts the Compose stack, executes JUnit through the API gateway, and verifies the frontend bundles. It produces coverage, JUnit XML, and SonarQube reports. The historical hosted workflow run and screenshot document the earlier submission. The run emitted a
 non-blocking notice that the pinned GitHub Actions currently target Node.js 20,
 which GitHub is transitioning to Node.js 24.
 
-## 7. Scope and limitations
+## 8. Scope and limitations
 
 - Backend unit tests use in-memory repositories. JUnit checks the real local API
   contract but do not validate production persistence, cross-container data

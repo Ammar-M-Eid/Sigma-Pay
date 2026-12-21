@@ -133,8 +133,8 @@ mvn --batch-mode --file verification/java/pom.xml test
 ```
 
 The Java contract suite expects the API to be running at
-`http://127.0.0.1:3001` (override with `SIGMAPAY_API_URL`). GitHub Actions and Jenkins start the Docker Compose stack, run JUnit through
-its API gateway, check the frontend assets, and archive coverage and JUnit results.
+`http://127.0.0.1:3001` (override with `SIGMAPAY_API_URL`). GitHub Actions starts the Docker Compose stack, run JUnit through
+its API gateway, checks the frontend assets, and archives coverage and JUnit results.
 The SonarQube quality gate must pass before GHCR publishing. See the [test report](DOCS/reports/TEST_REPORT.md)
 for case IDs, coverage, and limitations.
 

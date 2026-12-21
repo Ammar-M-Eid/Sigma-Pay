@@ -5,47 +5,64 @@ on:
     workflows: [CI]
     types: [completed]
     branches: [main]
-  pull_request:
-    branches: [main]
 
 permissions:
   contents: read
 
 concurrency:
-  group: github-pages-${{ github.event_name == 'pull_request' && github.ref || 'production' }}
-  cancel-in-progress: true
+  group: github-pages
+  cancel-in-progress: false
 
 jobs:
   build:
     if: >-
-      github.event_name == 'pull_request' ||
-      (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.head_branch == 'main'
     runs-on: ubuntu-latest
+    outputs:
+      current: ${{ steps.revision.outputs.current }}
     steps:
       - name: Check out repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: main
+      - name: Check that main is the validated revision
+        id: revision
+        env:
+          VALIDATED_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          if [ "$(git rev-parse HEAD)" = "$VALIDATED_SHA" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "current=false" >> "$GITHUB_OUTPUT"
+            echo "A newer main revision exists; its CI will trigger the deployment."
+          fi
       - name: Set up Node.js
+        if: steps.revision.outputs.current == 'true'
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: frontend-client/package-lock.json
       - name: Configure Pages
+        if: steps.revision.outputs.current == 'true'
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
       - name: Install, test, and build frontend
+        if: steps.revision.outputs.current == 'true'
         working-directory: frontend-client
         env:
           REACT_APP_API_URL: ${{ vars.REACT_APP_API_URL }}
         run: npm ci --ignore-scripts && npm run test:ci && npm run build
       - name: Upload Pages artifact
+        if: steps.revision.outputs.current == 'true'
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: frontend-client/build
 
   deploy:
-    if: github.event_name == 'workflow_run'
+    if: needs.build.outputs.current == 'true'
     permissions:
       contents: read
       pages: write
